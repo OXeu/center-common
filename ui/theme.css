@@ -198,76 +198,121 @@
   .card {
     @apply rounded-lg border bg-card p-4 border-gray-200;
   }
+  .auth-page {
+    @apply mx-auto flex min-h-[calc(100svh-4.25rem)] w-full max-w-6xl items-start justify-center px-4 pb-16 pt-10 sm:px-6 sm:pt-20;
+  }
   .auth-stage {
     @apply flex w-full justify-center;
   }
   .auth-card {
-    @apply flex w-full max-w-[24rem] flex-col overflow-hidden rounded-xl border bg-card shadow-sm;
+    @apply flex w-full max-w-[25rem] flex-col overflow-hidden rounded-lg border bg-card;
   }
   .auth-head {
-    @apply flex flex-col items-center gap-1.5 px-6 pb-5 pt-7 text-center;
+    @apply flex flex-col items-start gap-1.5 border-b px-6 py-5 text-left last:border-b-0;
   }
-  .auth-emblem {
-    @apply mb-1 flex h-12 w-12 items-center justify-center rounded-xl border bg-muted text-xl text-foreground;
+  .auth-brand {
+    @apply mb-1 flex items-center gap-2;
   }
-  .consent-logo {
-    @apply mb-1 h-14 w-14 rounded-xl border bg-muted object-cover p-0.5;
+  .auth-brand-mark {
+    @apply h-6 w-6 shrink-0 rounded-sm object-contain;
+  }
+  .auth-brand-icon {
+    @apply text-base text-muted-foreground;
+  }
+  .auth-eyebrow {
+    @apply text-xs font-medium text-muted-foreground;
   }
   .auth-title {
-    @apply break-words text-xl font-semibold leading-tight tracking-tight text-foreground;
+    @apply break-words text-lg font-semibold leading-snug tracking-tight text-foreground;
   }
   .auth-subtitle {
     @apply max-w-full break-words text-sm leading-relaxed text-muted-foreground;
   }
   .auth-body {
-    @apply flex flex-col gap-3 px-6 pb-5 text-sm text-foreground;
-  }
-  .consent-scope-list {
-    @apply flex flex-col gap-2 rounded-lg border bg-muted/40 p-3;
-  }
-  .consent-scope-item {
-    @apply flex items-start gap-2 text-sm leading-snug text-foreground;
-  }
-  .consent-scope-icon {
-    @apply mt-0.5 shrink-0 text-base text-muted-foreground;
-  }
-  .consent-meta {
-    @apply flex flex-col gap-2 rounded-lg border bg-muted/30 p-3 text-sm;
-  }
-  .consent-meta-row {
-    @apply flex flex-col gap-0.5;
-  }
-  .consent-meta-label {
-    @apply text-xs font-medium text-muted-foreground;
-  }
-  .consent-meta-value {
-    @apply break-all font-mono text-xs text-foreground;
+    @apply flex flex-col gap-3 border-b px-6 py-4 text-sm text-foreground;
   }
   .auth-actions {
-    @apply flex flex-col gap-2 border-t bg-muted/40 px-6 py-4;
+    @apply flex flex-col gap-2.5 px-6 py-5;
   }
   .auth-actions:empty {
     display: none;
   }
   .auth-actions-row {
-    @apply flex-row flex-wrap;
-  }
-  .auth-actions-row > .btn {
-    @apply flex-1;
+    @apply flex-row flex-wrap items-center justify-end gap-2 border-t px-6 py-4;
   }
   .auth-foot {
-    @apply border-t bg-muted/40 px-6 py-3 text-center;
+    @apply border-t px-6 py-3.5;
+  }
+  .auth-foot-row {
+    @apply flex flex-wrap items-center justify-between gap-2;
   }
   .auth-foot-text {
     @apply text-xs leading-relaxed text-muted-foreground;
   }
   .auth-divider {
-    @apply flex items-center gap-3 text-xs uppercase tracking-wide text-muted-foreground;
+    @apply my-0.5 flex items-center gap-3 text-xs text-muted-foreground;
   }
   .auth-divider::before,
   .auth-divider::after {
     content: '';
     @apply h-px flex-1 bg-border;
+  }
+  .consent-card {
+    @apply max-w-[32rem];
+  }
+  .consent-head {
+    @apply flex items-start gap-3.5 border-b px-6 py-5;
+  }
+  .consent-logo {
+    @apply h-10 w-10 shrink-0 rounded-md border bg-background object-cover;
+  }
+  .consent-fallback {
+    @apply flex h-10 w-10 shrink-0 items-center justify-center rounded-md border bg-muted text-sm font-semibold text-foreground;
+  }
+  .consent-heading {
+    @apply min-w-0 flex-1;
+  }
+  .consent-eyebrow {
+    @apply mb-1 flex items-center gap-1.5 text-xs font-medium text-muted-foreground;
+  }
+  .consent-brand-mark {
+    @apply h-4 w-4 shrink-0 rounded-xs object-contain;
+  }
+  .consent-origin {
+    @apply mt-0.5 break-all font-mono text-xs text-muted-foreground;
+  }
+  .consent-section {
+    @apply px-6 py-4;
+  }
+  .consent-section + .consent-section {
+    @apply border-t;
+  }
+  .consent-section-label {
+    @apply text-xs font-medium text-muted-foreground;
+  }
+  .consent-scope-list {
+    @apply mt-2.5 flex flex-col divide-y;
+  }
+  .consent-scope-item {
+    @apply flex items-start gap-2.5 py-2 first:pt-0 last:pb-0 text-sm leading-relaxed text-foreground;
+  }
+  .consent-scope-icon {
+    @apply mt-1 shrink-0 text-sm text-muted-foreground;
+  }
+  .consent-meta {
+    @apply flex flex-col divide-y;
+  }
+  .consent-meta-row {
+    @apply grid gap-1 py-2.5 first:pt-0 last:pb-0 sm:grid-cols-[7.5rem_minmax(0,1fr)] sm:items-baseline sm:gap-4;
+  }
+  .consent-meta-label {
+    @apply text-xs font-medium text-muted-foreground;
+  }
+  .consent-meta-value {
+    @apply min-w-0 break-all text-sm text-foreground;
+  }
+  .consent-meta-mono {
+    @apply min-w-0 break-all font-mono text-xs text-foreground;
   }
   .field {
     @apply flex flex-col gap-2 text-sm text-muted-foreground;
@@ -301,9 +346,6 @@
   }
   .dialog-backdrop {
     @apply fixed inset-0 z-40 bg-black/60;
-  }
-  .auth-page {
-    @apply flex min-h-[calc(100svh-4.25rem)] items-center justify-center px-4 py-10;
   }
   .dialog-panel {
     @apply fixed inset-0 z-50 w-[min(28rem,calc(100vw-2rem))] max-h-[calc(100dvh-2rem)] overflow-y-auto space-y-3 rounded-lg border bg-card p-5 shadow-lg;
@@ -398,6 +440,9 @@ dialog.dialog-panel {
 }
 
 @media (max-width: 639px) {
+  .auth-actions-row > .btn {
+    flex: 1;
+  }
   .btn {
     min-height: max(var(--button-height), 2.75rem);
   }

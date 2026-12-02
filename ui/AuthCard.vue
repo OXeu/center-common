@@ -5,6 +5,9 @@ import Button from './Button.vue'
 const props = withDefaults(
   defineProps<{
     title: string
+    eyebrow?: string
+    logoSrc?: string
+    logoSrcset?: string
     subtitle?: string
     description?: string
     icon?: string
@@ -13,15 +16,19 @@ const props = withDefaults(
     footerText?: string
   }>(),
   {
+    eyebrow: '',
+    logoSrc: '',
+    logoSrcset: '',
     subtitle: '',
     description: '',
-    icon: 'ri-shield-keyhole-line',
+    icon: '',
     oauthHref: '',
     oauthLabel: '',
     footerText: '',
   },
 )
 
+const hasBrand = computed(() => Boolean(props.logoSrc || props.icon || props.eyebrow))
 const hasOAuth = computed(() => Boolean(props.oauthHref && props.oauthLabel))
 const lead = computed(() => props.description || props.subtitle)
 </script>
@@ -29,19 +36,29 @@ const lead = computed(() => props.description || props.subtitle)
   <div class="auth-stage">
     <section class="auth-card" :aria-label="title">
       <header class="auth-head">
-        <div v-if="icon" class="auth-emblem" aria-hidden="true">
-          <i :class="icon" aria-hidden="true"></i>
+        <div v-if="hasBrand" class="auth-brand">
+          <img
+            v-if="logoSrc"
+            :src="logoSrc"
+            :srcset="logoSrcset || undefined"
+            alt=""
+            width="24"
+            height="24"
+            class="auth-brand-mark"
+          />
+          <i v-else-if="icon" :class="icon" class="auth-brand-icon" aria-hidden="true"></i>
+          <span v-if="eyebrow" class="auth-eyebrow">{{ eyebrow }}</span>
         </div>
         <h2 class="auth-title">{{ title }}</h2>
         <p v-if="lead" class="auth-subtitle">{{ lead }}</p>
       </header>
+      <div v-if="$slots.body" class="auth-body"><slot name="body" /></div>
       <div v-if="hasOAuth || $slots.default" class="auth-actions">
-        <Button v-if="hasOAuth" :href="oauthHref" block size="lg">{{ oauthLabel }}</Button>
+        <Button v-if="hasOAuth" :href="oauthHref" variant="primary" block>{{ oauthLabel }}</Button>
         <slot />
       </div>
-      <slot name="footer" />
-      <footer v-if="footerText" class="auth-foot">
-        <p class="auth-foot-text">{{ footerText }}</p>
+      <footer v-if="$slots.footer || footerText" class="auth-foot">
+        <slot name="footer"><p class="auth-foot-text">{{ footerText }}</p></slot>
       </footer>
     </section>
   </div>

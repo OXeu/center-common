@@ -170,7 +170,9 @@ describe('shared UI helpers and components', () => {
 
     expect(checkFormFeedback('<p>{{ form.error }}</p>')).toEqual(['form-feedback-requires-toast'])
     expect(formFeedback('const saveError = ref("")')('saveError', false)).toBe(true)
+  })
 
+  it('renders the standard OAuth action without a default login emblem', () => {
     const authCard = mount(AuthCard, {
       props: {
         title: 'AuthCenter',
@@ -178,36 +180,112 @@ describe('shared UI helpers and components', () => {
         oauthHref: '/auth/login',
         oauthLabel: 'Continue with GitHub',
       },
-      global: { plugins: [pinia] },
+      global: { plugins: [createPinia()] },
     })
-    expect(authCard.get('a').attributes('href')).toBe('/auth/login')
-    expect(authCard.text()).toContain('AuthCenter')
-    expect(authCard.text()).toContain('Sign in with OAuth')
+    expect(authCard.get('.auth-title').text()).toBe('AuthCenter')
+    expect(authCard.get('.auth-subtitle').text()).toBe('Sign in with OAuth')
+    expect(authCard.find('.auth-brand').exists()).toBe(false)
+    expect(authCard.find('header i').exists()).toBe(false)
+    const action = authCard.get('a.btn-normal.btn-primary.btn-block')
+    expect(action.attributes('href')).toBe('/auth/login')
+    expect(action.text()).toBe('Continue with GitHub')
     authCard.unmount()
+  })
 
-    const allowed: boolean[] = []
+  it('renders login branding, body content and the custom footer', async () => {
+    const authCard = mount(AuthCard, {
+      props: {
+        title: 'Sign in',
+        eyebrow: 'AuthCenter',
+        logoSrc: '/brand.webp',
+        logoSrcset: '/brand@2x.webp 2x',
+        icon: 'ri-apps-2-line',
+        description: 'Continue to your account',
+        subtitle: 'Sign in with OAuth',
+        footerText: 'Default footer',
+      },
+      slots: { body: 'Account options', footer: 'Register an account' },
+    })
+    const brand = authCard.get('.auth-brand')
+    expect(brand.get('.auth-eyebrow').text()).toBe('AuthCenter')
+    expect(brand.get('img').attributes()).toMatchObject({
+      src: '/brand.webp',
+      srcset: '/brand@2x.webp 2x',
+      alt: '',
+    })
+    expect(brand.find('i').exists()).toBe(false)
+    expect(authCard.get('.auth-subtitle').text()).toBe('Continue to your account')
+    expect(authCard.get('.auth-body').text()).toBe('Account options')
+    expect(authCard.get('footer.auth-foot').text()).toBe('Register an account')
+
+    await authCard.setProps({ logoSrc: '' })
+    expect(brand.find('img').exists()).toBe(false)
+    expect(brand.get('.auth-brand-icon').classes()).toContain('ri-apps-2-line')
+    authCard.unmount()
+  })
+
+  it('displays the consent identity, scopes and detail formats', () => {
     const consentCard = mount(ConsentCard, {
       props: {
-        title: 'ConfigCenter',
+        title: '  configCenter',
+        eyebrow: 'Authorization request',
+        brandLogoSrc: '/brand.webp',
+        brandLogoSrcset: '/brand@2x.webp 2x',
         subtitle: 'https://config.example.com',
         description: 'This application requests access to:',
         scopes: ['OpenID identity', 'Email address'],
-        details: [{ label: 'Callback', value: 'https://config.example.com/callback' }],
+        details: [
+          { label: 'Account', value: 'Example User' },
+          { label: 'Callback', value: 'https://config.example.com/callback', mono: true },
+        ],
         allowLabel: 'Allow',
         denyLabel: 'Deny',
-        denyFirst: true,
-        onAllow: () => allowed.push(true),
-        onDeny: () => allowed.push(false),
       },
-      global: { plugins: [pinia] },
     })
-    expect(consentCard.find('img').exists()).toBe(false)
-    const buttons = consentCard.findAll('button')
-    expect(buttons[0]!.text()).toBe('Deny')
-    expect(buttons[1]!.text()).toBe('Allow')
-    await buttons[0]!.trigger('click')
-    await buttons[1]!.trigger('click')
-    expect(allowed).toEqual([false, true])
+    const eyebrow = consentCard.get('.consent-eyebrow')
+    expect(eyebrow.text()).toBe('Authorization request')
+    expect(eyebrow.get('img').attributes()).toMatchObject({
+      src: '/brand.webp',
+      srcset: '/brand@2x.webp 2x',
+      alt: '',
+    })
+    expect(consentCard.find('.consent-logo').exists()).toBe(false)
+    expect(consentCard.get('.consent-fallback').text()).toBe('C')
+    expect(consentCard.get('.consent-origin').text()).toBe('https://config.example.com')
+    expect(consentCard.get('.consent-section-label').text()).toBe(
+      'This application requests access to:',
+    )
+    expect(consentCard.findAll('.consent-scope-list li').map((scope) => scope.text())).toEqual([
+      'OpenID identity',
+      'Email address',
+    ])
+    expect(consentCard.get('dd.consent-meta-value').text()).toBe('Example User')
+    expect(consentCard.get('dd.consent-meta-mono').text()).toBe(
+      'https://config.example.com/callback',
+    )
+    consentCard.unmount()
+  })
+
+  it('orders consent actions and emits the corresponding decision', async () => {
+    const consentCard = mount(ConsentCard, {
+      props: {
+        title: 'ConfigCenter',
+        description: 'This application requests access to:',
+        allowLabel: 'Allow',
+        denyLabel: 'Deny',
+      },
+    })
+    expect(consentCard.findAll('button').map((button) => button.text())).toEqual(['Allow', 'Deny'])
+
+    await consentCard.setProps({ denyFirst: true })
+    expect(consentCard.findAll('button').map((button) => button.text())).toEqual(['Deny', 'Allow'])
+    await consentCard.get('button.btn-normal.btn-secondary').trigger('click')
+    await consentCard.get('button.btn-normal.btn-primary').trigger('click')
+    expect(consentCard.emitted('deny')).toEqual([[]])
+    expect(consentCard.emitted('allow')).toEqual([[]])
+
+    await consentCard.setProps({ busy: true })
+    expect(consentCard.findAll('button:disabled')).toHaveLength(2)
     consentCard.unmount()
   })
 })
