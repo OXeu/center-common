@@ -104,28 +104,33 @@ describe('shared UI helpers and components', () => {
   })
 
   it('mounts ToastViewport, ModalDialog and DangerActions and checks form feedback', async () => {
-    vi.stubGlobal(
-      'ResizeObserver',
-      class {
-        observe() {}
-        unobserve() {}
-        disconnect() {}
-      },
-    )
     const pinia = createPinia()
     setActivePinia(pinia)
-    const { notify } = createToastController(() => ({
+    const { mountToasts, notify, setToastTheme } = createToastController(() => ({
       region: 'Notifications',
       dismiss: 'Dismiss',
     }))
-    notify('success', 'Saved')
+    mountToasts('fr', 'csp-nonce', 'light')
+    const id = notify('success', 'Saved', 'Changes applied')
+    expect(notify('success', 'Saved', 'Changes applied')).toBe(id)
 
     const viewport = mount(ToastViewport, {
       global: { plugins: [pinia] },
       attachTo: document.body,
     })
     await nextTick()
-    expect(document.body.textContent).toContain('Saved')
+    const host = document.body.querySelector('.ui-toast-host')!
+    expect(host.getAttribute('aria-label')).toBe('Notifications')
+    expect(host.getAttribute('data-toast-theme')).toBe('light')
+    expect(host.querySelector('.ui-toast-description')?.textContent).toBe('Changes applied')
+    expect(host.querySelector('.ui-toast-count')?.textContent).toBe('×2')
+    expect(document.head.querySelector('style[nonce="csp-nonce"]')).toBeNull()
+    setToastTheme('dark')
+    await nextTick()
+    expect(host.getAttribute('data-toast-theme')).toBe('dark')
+    host.querySelector<HTMLButtonElement>('button[aria-label="Dismiss"]')?.click()
+    await nextTick()
+    expect(host.querySelector('.ui-toast')).toBeNull()
     viewport.unmount()
 
     const formTarget = {

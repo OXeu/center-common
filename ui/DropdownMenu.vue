@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { computed, nextTick, ref, useId } from 'vue'
+import { computed, nextTick, ref, useId, watch } from 'vue'
 import Button from './Button.vue'
 import { useDropdownPosition } from './dropdown.ts'
+
 const props = defineProps<{ label: string; disabled?: boolean; compact?: boolean }>()
 const open = ref(false)
 const button = ref<InstanceType<typeof Button> | null>(null)
@@ -9,28 +10,66 @@ const trigger = computed(() => button.value?.element ?? null)
 const panel = ref<HTMLElement | null>(null)
 const position = useDropdownPosition(trigger, panel, open)
 const id = useId()
+
 defineExpose({ focus: () => trigger.value?.focus() })
+watch(
+  () => props.disabled,
+  (disabled) => {
+    if (disabled) open.value = false
+  },
+)
+
 function select(event: MouseEvent) {
   if (!(event.target instanceof Element)) return
   const action = event.target.closest('a[href], button')
   if (!action || action.matches(':disabled, [aria-disabled="true"]')) return
-  close()
-  trigger.value?.focus()
-}
-function close() {
   open.value = false
-}
-async function escape() {
-  close()
-  await nextTick()
   trigger.value?.focus()
 }
+
+function toggle() {
+  open.value = !open.value
+  if (open.value) trigger.value?.focus()
+}
+
+async function keydown(event: KeyboardEvent) {
+  if (props.disabled || event.defaultPrevented || event.isComposing) return
+  const { key } = event
+  if (key === 'Escape' && open.value) {
+    event.preventDefault()
+    event.stopPropagation()
+    open.value = false
+    trigger.value?.focus()
+    return
+  }
+
+  if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(key)) return
+  event.preventDefault()
+  open.value = true
+  await nextTick()
+  const actions = Array.from(
+    panel.value?.querySelectorAll<HTMLElement>(
+      ':is(button:enabled, a[href]):not([aria-disabled="true"], [tabindex="-1"])',
+    ) ?? [],
+  ).filter((action) => action.getClientRects().length)
+  if (!actions.length) return
+  const current = actions.indexOf(event.target as HTMLElement)
+  if (key === 'Home') actions[0]?.focus()
+  else if (key === 'End' || (key === 'ArrowUp' && current === -1)) actions.at(-1)?.focus()
+  else {
+    const step = key === 'ArrowUp' ? -1 : 1
+    actions[(current + step + actions.length) % actions.length]?.focus()
+  }
+}
+
 function blur(event: FocusEvent) {
-  if (!(event.currentTarget as HTMLElement).contains(event.relatedTarget as Node | null)) close()
+  if (!(event.currentTarget as HTMLElement).contains(event.relatedTarget as Node | null))
+    open.value = false
 }
 </script>
+
 <template>
-  <div class="dropdown" @click.stop @keydown.esc.stop="escape" @focusout="blur">
+  <div class="dropdown" @click.stop @keydown="keydown" @focusout="blur">
     <Button
       ref="button"
       type="button"
@@ -40,7 +79,8 @@ function blur(event: FocusEvent) {
       :disabled="props.disabled"
       :aria-expanded="open"
       :aria-controls="id"
-      @click="open = !open"
+      :data-active="open"
+      @click="toggle"
     >
       <template #icon><slot name="trigger" /></template>
       {{ props.label }}

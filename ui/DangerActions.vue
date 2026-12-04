@@ -7,7 +7,7 @@ defineProps<{ actions: DangerAction[]; disabled: boolean; label: string }>()
 <template>
   <DropdownMenu v-if="actions.length" :label="label" :disabled="disabled" compact>
     <template #trigger>
-      <span class="i-lucide-ellipsis-vertical text-sm" aria-hidden="true" />
+      <i class="ri-more-2-line" aria-hidden="true" />
     </template>
     <DangerActionButton
       v-for="action in actions"

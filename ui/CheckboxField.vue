@@ -34,6 +34,6 @@ function toggle() {
     >
       <i v-if="checked" class="ri-check-line" aria-hidden="true"></i>
     </button>
-    <label :for="controlId">{{ props.label }}</label>
+    <label :for="controlId" class="checkbox-label">{{ props.label }}</label>
   </div>
 </template>

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, useId } from 'vue'
 import Button from './Button.vue'
 
 export type ConsentDetail = {
@@ -44,6 +44,7 @@ const emit = defineEmits<{
   deny: []
 }>()
 
+const titleId = useId()
 const hasScopes = computed(() => props.scopes.length > 0)
 const hasDetails = computed(() => props.details.length > 0)
 const hasEyebrow = computed(() => Boolean(props.eyebrow || props.brandLogoSrc))
@@ -51,7 +52,7 @@ const fallbackInitial = computed(() => Array.from(props.title.trim())[0]?.toLoca
 </script>
 <template>
   <div class="auth-stage">
-    <section class="auth-card consent-card" :aria-label="title">
+    <section class="auth-card consent-card" :aria-labelledby="titleId">
       <header class="consent-head">
         <img v-if="logoSrc" :src="logoSrc" alt="" width="40" height="40" class="consent-logo" />
         <div v-else class="consent-fallback" aria-hidden="true">
@@ -71,7 +72,7 @@ const fallbackInitial = computed(() => Array.from(props.title.trim())[0]?.toLoca
             />
             <span v-if="eyebrow">{{ eyebrow }}</span>
           </div>
-          <h2 class="auth-title">{{ title }}</h2>
+          <h2 :id="titleId" class="auth-title">{{ title }}</h2>
           <p v-if="subtitle" class="consent-origin">{{ subtitle }}</p>
         </div>
       </header>

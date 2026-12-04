@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, useId } from 'vue'
 import Button from './Button.vue'
 
 const props = withDefaults(
@@ -28,13 +28,14 @@ const props = withDefaults(
   },
 )
 
+const titleId = useId()
 const hasBrand = computed(() => Boolean(props.logoSrc || props.icon || props.eyebrow))
 const hasOAuth = computed(() => Boolean(props.oauthHref && props.oauthLabel))
 const lead = computed(() => props.description || props.subtitle)
 </script>
 <template>
   <div class="auth-stage">
-    <section class="auth-card" :aria-label="title">
+    <section class="auth-card" :aria-labelledby="titleId">
       <header class="auth-head">
         <div v-if="hasBrand" class="auth-brand">
           <img
@@ -49,7 +50,7 @@ const lead = computed(() => props.description || props.subtitle)
           <i v-else-if="icon" :class="icon" class="auth-brand-icon" aria-hidden="true"></i>
           <span v-if="eyebrow" class="auth-eyebrow">{{ eyebrow }}</span>
         </div>
-        <h2 class="auth-title">{{ title }}</h2>
+        <h2 :id="titleId" class="auth-title">{{ title }}</h2>
         <p v-if="lead" class="auth-subtitle">{{ lead }}</p>
       </header>
       <div v-if="$slots.body" class="auth-body"><slot name="body" /></div>
