@@ -3,7 +3,13 @@ import { computed, nextTick, ref, useId, watch } from 'vue'
 import Button from './Button.vue'
 import { useDropdownPosition } from './dropdown.ts'
 
-const props = defineProps<{ label: string; disabled?: boolean; compact?: boolean }>()
+const props = defineProps<{
+  label: string
+  disabled?: boolean
+  compact?: boolean
+  block?: boolean
+  triggerLabel?: string
+}>()
 const open = ref(false)
 const button = ref<InstanceType<typeof Button> | null>(null)
 const trigger = computed(() => button.value?.element ?? null)
@@ -18,6 +24,11 @@ watch(
     if (disabled) open.value = false
   },
 )
+
+function triggerContent(hasIcon: boolean) {
+  if (props.compact) return 'icon'
+  return hasIcon && props.triggerLabel !== undefined ? 'icon-text' : 'text'
+}
 
 function select(event: MouseEvent) {
   if (!(event.target instanceof Element)) return
@@ -69,13 +80,22 @@ function blur(event: FocusEvent) {
 </script>
 
 <template>
-  <div class="dropdown" @click.stop @keydown="keydown" @focusout="blur">
+  <div
+    class="dropdown"
+    :class="{ 'dropdown-block': props.block }"
+    @click.stop
+    @keydown="keydown"
+    @focusout="blur"
+  >
     <Button
       ref="button"
       type="button"
       variant="ghost"
-      :content="props.compact ? 'icon' : 'text'"
+      :content="triggerContent(Boolean($slots.trigger))"
+      :block="props.block"
+      :align="props.block ? 'start' : 'center'"
       :aria-label="props.label"
+      :title="props.triggerLabel"
       :disabled="props.disabled"
       :aria-expanded="open"
       :aria-controls="id"
@@ -83,7 +103,7 @@ function blur(event: FocusEvent) {
       @click="toggle"
     >
       <template #icon><slot name="trigger" /></template>
-      {{ props.label }}
+      {{ props.triggerLabel ?? props.label }}
     </Button>
     <div
       v-if="open"

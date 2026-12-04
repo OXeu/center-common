@@ -104,6 +104,7 @@ it('persists workspace collapse and uses the same utility slot in docs and auth 
     expect(shell.attributes('data-sidebar-collapsed')).toBe('true')
     await shell.setProps({ mode: 'docs' })
     expect(shell.get('header .workspace-utilities').text()).toBe('Theme and language')
+    expect(shell.find('.workspace-docs-nav').exists()).toBe(false)
     expect(shell.find('main').exists()).toBe(false)
     await shell.setProps({ mode: 'auth' })
     expect(shell.find('header').exists()).toBe(false)
@@ -112,6 +113,77 @@ it('persists workspace collapse and uses the same utility slot in docs and auth 
   } finally {
     shell.unmount()
     localStorage.removeItem(key)
+  }
+})
+
+it('renders a collapsible main sidebar alongside the documentation list and footer', async () => {
+  const key = 'test-docs-sidebar'
+  const shell = mount(WorkspaceShell, {
+    props: {
+      mode: 'docs',
+      sidebarStorageKey: key,
+      links: [{ href: '/projects', label: 'Projects', icon: 'ri-folder-line' }],
+      secondaryTitle: 'Guides',
+      secondaryLinks: [
+        { href: '/docs/setup', label: 'Setup', icon: 'ri-book-line', current: true },
+        { href: '/docs/usage', label: 'Usage', icon: 'ri-file-text-line' },
+      ],
+    },
+    slots: {
+      utilities: 'Theme and language',
+      account: 'Account',
+      'secondary-footer': '<a href="/docs/setup.md">Raw Markdown</a>',
+    },
+  })
+  try {
+    const sidebar = shell.get('header.workspace-sidebar')
+    const docs = shell.get('aside.workspace-docs-nav')
+    expect(sidebar.element.nextElementSibling).toBe(docs.element)
+    expect(sidebar.get('.workspace-nav-link').text()).toBe('Projects')
+    expect(sidebar.get('.workspace-utilities').text()).toBe('Theme and language')
+    expect(sidebar.get('.workspace-account').text()).toBe('Account')
+    expect(docs.get('h2').text()).toBe('Guides')
+    const nav = docs.get('nav[aria-label="Documentation"]')
+    const [setup, usage] = nav.findAll('.workspace-docs-link')
+    expect(setup.text()).toBe('Setup')
+    expect(setup.attributes('href')).toBe('/docs/setup')
+    expect(setup.attributes('aria-current')).toBe('page')
+    expect(setup.get('i.ri-book-line').attributes('aria-hidden')).toBe('true')
+    expect(usage.text()).toBe('Usage')
+    expect(usage.attributes('aria-current')).toBeUndefined()
+    expect(docs.get('footer a[href="/docs/setup.md"]').text()).toBe('Raw Markdown')
+
+    const toggle = sidebar.get('button[aria-label="Collapse sidebar"]')
+    expect(toggle.attributes('aria-controls')).toBe(sidebar.get('nav').attributes('id'))
+    expect(toggle.attributes('aria-expanded')).toBe('true')
+    await toggle.trigger('click')
+    expect(shell.attributes('data-sidebar-collapsed')).toBe('true')
+    expect(localStorage.getItem(key)).toBe('true')
+    expect(toggle.attributes('aria-expanded')).toBe('false')
+    expect(toggle.attributes('aria-label')).toBe('Expand sidebar')
+    expect(docs.get('[aria-current="page"]').text()).toBe('Setup')
+    await toggle.trigger('click')
+    expect(shell.attributes('data-sidebar-collapsed')).toBe('false')
+  } finally {
+    shell.unmount()
+    localStorage.removeItem(key)
+  }
+})
+
+it('accepts a custom secondary navigation slot with a custom landmark label', async () => {
+  const shell = mount(WorkspaceShell, {
+    props: { mode: 'docs', secondaryNavLabel: 'Product guides' },
+    slots: { 'secondary-nav': '<a class="workspace-docs-link" href="/docs/faq">FAQ</a>' },
+  })
+  try {
+    const docs = shell.get('.workspace-docs-nav')
+    expect(docs.get('nav[aria-label="Product guides"] a[href="/docs/faq"]').text()).toBe('FAQ')
+    expect(docs.find('h2').exists()).toBe(false)
+    expect(docs.find('footer').exists()).toBe(false)
+    await shell.setProps({ mode: 'workspace' })
+    expect(shell.find('.workspace-docs-nav').exists()).toBe(false)
+  } finally {
+    shell.unmount()
   }
 })
 

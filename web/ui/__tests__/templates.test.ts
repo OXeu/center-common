@@ -5,6 +5,7 @@ import { checkTemplate } from '../../../tools/oxlint/templates.ts'
 import { checkDangerTemplate } from '../../../tools/oxlint/danger.ts'
 import { checkDropdownStyles } from '../../../tools/oxlint/dropdown.ts'
 import { checkIconLabels } from '../../../tools/oxlint/icon-labels.ts'
+import { checkButtonTemplate } from '../../../tools/oxlint/button-template.ts'
 
 it.each(['NavigationLink', 'navigation-link', 'RouterLink', 'router-link'])(
   'keeps link accessibility and icon label rules for %s',
@@ -22,6 +23,24 @@ it.each(['NavigationLink', 'navigation-link', 'RouterLink', 'router-link'])(
     ).toContain('icon-button-label-too-long:en:A very long navigation label')
   },
 )
+
+it('accepts a runtime account name next to an avatar', () => {
+  const template = `
+    <WorkspaceShell>
+      <template #account>
+        <DropdownMenu :label="identityLabel" :trigger-label="data.me.name" block>
+          <template #trigger>
+            <span class="user-avatar"><i class="ri-user-line" aria-hidden="true" /></span>
+          </template>
+          <Button href="/account" variant="ghost">Account</Button>
+        </DropdownMenu>
+      </template>
+    </WorkspaceShell>`
+  const filename = 'web/ui/src/PageHeader.vue'
+  expect(checkTemplate(template, filename)).toEqual([])
+  expect(checkIconLabels(template, '', { en: {}, zh: {} })).toEqual([])
+  expect(checkButtonTemplate(template, filename, false, new Set(['Button']))).toEqual([])
+})
 
 describe('shared components obey the consumer UI contracts', () => {
   for (const file of readdirSync('ui').filter((name) => name.endsWith('.vue'))) {

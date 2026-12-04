@@ -18,6 +18,9 @@ const props = withDefaults(
     brandIcon?: string
     links?: readonly WorkspaceLink[]
     navLabel?: string
+    secondaryLinks?: readonly WorkspaceLink[]
+    secondaryNavLabel?: string
+    secondaryTitle?: string
     sidebarStorageKey?: string
     collapseLabel?: string
     expandLabel?: string
@@ -26,6 +29,7 @@ const props = withDefaults(
     mode: 'workspace',
     sidebarStorageKey: 'center-workspace-sidebar-collapsed',
     navLabel: 'Main navigation',
+    secondaryNavLabel: 'Documentation',
     collapseLabel: 'Collapse sidebar',
     expandLabel: 'Expand sidebar',
   },
@@ -71,7 +75,7 @@ function toggleSidebar() {
             </span>
           </slot>
         </div>
-        <div v-if="mode === 'workspace'" class="workspace-sidebar-toggle">
+        <div class="workspace-sidebar-toggle">
           <Button
             size="sm"
             variant="ghost"
@@ -105,6 +109,29 @@ function toggleSidebar() {
         <div v-if="$slots.account" class="workspace-account"><slot name="account" /></div>
       </div>
     </header>
+
+    <template v-if="mode === 'docs'">
+      <aside v-if="secondaryLinks?.length || $slots['secondary-nav']" class="workspace-docs-nav">
+        <h2 v-if="secondaryTitle" class="workspace-docs-title">{{ secondaryTitle }}</h2>
+        <nav class="workspace-docs-links" :aria-label="secondaryNavLabel">
+          <slot name="secondary-nav">
+            <NavigationLink
+              v-for="link in secondaryLinks"
+              :key="link.href"
+              class="workspace-docs-link"
+              :href="link.href"
+              v-bind="link.current ? { 'aria-current': 'page' } : {}"
+            >
+              <i :class="link.icon" aria-hidden="true" />
+              <span>{{ link.label }}</span>
+            </NavigationLink>
+          </slot>
+        </nav>
+        <footer v-if="$slots['secondary-footer']" class="workspace-docs-footer">
+          <slot name="secondary-footer" />
+        </footer>
+      </aside>
+    </template>
 
     <main v-if="mode === 'workspace'" class="workspace-content">
       <div class="workspace-body"><slot /></div>

@@ -70,6 +70,51 @@ describe('dropdown selection', () => {
 })
 
 describe('dropdown menu', () => {
+  it('renders a full-width account trigger with an avatar and a reactive display name', async () => {
+    const wrapper = mount(DropdownMenu, {
+      props: {
+        label: 'Account actions for Ada Lovelace',
+        block: true,
+        triggerLabel: 'Ada Lovelace',
+      },
+      slots: {
+        trigger:
+          '<span class="user-avatar"><img class="avatar-image" src="/ada.png" alt="" /></span>',
+        default: '<p>Account details</p>',
+      },
+    })
+    const trigger = wrapper.get('button')
+    expect(wrapper.classes()).toContain('dropdown-block')
+    expect(trigger.classes()).toEqual(
+      expect.arrayContaining(['btn-block', 'btn-start', 'btn-icon-text']),
+    )
+    expect(trigger.get('.btn-symbol[aria-hidden="true"] img').attributes('src')).toBe('/ada.png')
+    expect(trigger.get('.btn-label').text()).toBe('Ada Lovelace')
+    expect(trigger.attributes('aria-label')).toBe('Account actions for Ada Lovelace')
+    expect(trigger.attributes('title')).toBe('Ada Lovelace')
+    await wrapper.setProps({ triggerLabel: 'Ada Byron', label: 'Account actions for Ada Byron' })
+    expect(trigger.get('.btn-label').text()).toBe('Ada Byron')
+    expect(trigger.attributes('aria-label')).toBe('Account actions for Ada Byron')
+    await trigger.trigger('click')
+    expect(trigger.attributes('aria-expanded')).toBe('true')
+    expect(wrapper.get('.dropdown-content').text()).toBe('Account details')
+    wrapper.unmount()
+  })
+
+  it.each([false, true])('preserves legacy trigger rendering with compact=%s', (compact) => {
+    const wrapper = mount(DropdownMenu, {
+      props: { label: 'Account', compact },
+      slots: { trigger: '<i class="ri-user-line" />' },
+    })
+    const trigger = wrapper.get('button')
+    expect(wrapper.classes()).not.toContain('dropdown-block')
+    expect(trigger.classes()).not.toContain('btn-block')
+    expect(trigger.find('.btn-symbol').exists()).toBe(compact)
+    expect(trigger.text()).toBe(compact ? '' : 'Account')
+    expect(trigger.attributes('aria-label')).toBe('Account')
+    wrapper.unmount()
+  })
+
   it('stays open when clicking the panel, account details or disabled actions', async () => {
     const wrapper = mount(DropdownMenu, {
       props: { label: 'Account' },
