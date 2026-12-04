@@ -177,6 +177,37 @@ describe('shared UI helpers and components', () => {
     expect(formFeedback('const saveError = ref("")')('saveError', false)).toBe(true)
   })
 
+  it('keeps the modal open when a file picker is canceled', async () => {
+    const modal = mount(ModalDialog, {
+      props: { title: 'Settings', open: false },
+      slots: { default: '<input type="file" />' },
+      global: { plugins: [createPinia()] },
+    })
+    const dialog = modal.get<HTMLDialogElement>('dialog').element
+    dialog.showModal = () => {
+      dialog.open = true
+    }
+    dialog.close = () => {
+      dialog.open = false
+    }
+
+    try {
+      await modal.setProps({ open: true })
+      modal.get('input[type="file"]').element.dispatchEvent(new Event('cancel', { bubbles: true }))
+      expect(dialog.open).toBe(true)
+      expect(modal.emitted('close')).toBeUndefined()
+
+      const dialogCancel = new Event('cancel', { cancelable: true })
+      dialog.dispatchEvent(dialogCancel)
+      expect(dialogCancel.defaultPrevented).toBe(true)
+      expect(modal.emitted('close')).toEqual([[]])
+      await modal.setProps({ open: false })
+      expect(dialog.open).toBe(false)
+    } finally {
+      modal.unmount()
+    }
+  })
+
   it('renders the standard OAuth action without a default login emblem', () => {
     const authCard = mount(AuthCard, {
       props: {

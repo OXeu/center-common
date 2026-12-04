@@ -36,7 +36,7 @@ const { requestClose, onNativeClose } = useModalDialog(
     :class="props.maxWidthClass"
     :aria-labelledby="titleId"
     :aria-busy="props.busy || undefined"
-    @cancel.prevent="requestClose"
+    @cancel.self.prevent="requestClose"
     @close="onNativeClose"
   >
     <header class="dialog-header">

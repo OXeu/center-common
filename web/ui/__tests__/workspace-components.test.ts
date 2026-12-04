@@ -10,6 +10,37 @@ import WorkspaceShell from '../../../ui/WorkspaceShell.vue'
 import { createToastController } from '../../../ui/toast.ts'
 import { useToastHost } from '../../../ui/toast-host.ts'
 
+it('keeps the drawer open when a file picker is canceled', async () => {
+  const drawer = mount(SideDrawer, {
+    props: { title: 'Edit project', open: false },
+    slots: { default: '<input type="file" />' },
+    global: { plugins: [createPinia()] },
+  })
+  const dialog = drawer.get<HTMLDialogElement>('dialog').element
+  dialog.showModal = () => {
+    dialog.open = true
+  }
+  dialog.close = () => {
+    dialog.open = false
+  }
+
+  try {
+    await drawer.setProps({ open: true })
+    drawer.get('input[type="file"]').element.dispatchEvent(new Event('cancel', { bubbles: true }))
+    expect(dialog.open).toBe(true)
+    expect(drawer.emitted('close')).toBeUndefined()
+
+    const dialogCancel = new Event('cancel', { cancelable: true })
+    dialog.dispatchEvent(dialogCancel)
+    expect(dialogCancel.defaultPrevented).toBe(true)
+    expect(drawer.emitted('close')).toEqual([[]])
+    await drawer.setProps({ open: false })
+    expect(dialog.open).toBe(false)
+  } finally {
+    drawer.unmount()
+  }
+})
+
 it('opens a drawer on mount, guards cancellation while busy and detaches on close', async () => {
   const prototype = HTMLDialogElement.prototype
   const show = Object.getOwnPropertyDescriptor(prototype, 'showModal')

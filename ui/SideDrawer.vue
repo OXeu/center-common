@@ -54,7 +54,7 @@ watch(
     :aria-labelledby="titleId"
     :aria-describedby="subtitle ? subtitleId : undefined"
     :aria-busy="busy || undefined"
-    @cancel.prevent="requestClose"
+    @cancel.self.prevent="requestClose"
     @click.self="requestClose"
     @close="onNativeClose"
   >
