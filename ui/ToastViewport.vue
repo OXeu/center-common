@@ -1,107 +1,107 @@
 <script setup lang="ts">
+import { onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue'
 import Button from './Button.vue'
-import { onBeforeUnmount, onMounted, shallowRef } from 'vue'
-import type { ComponentPublicInstance } from 'vue'
-import { bindToast, onToastKey, toast } from '@yusufceng1z/ding'
-import type { ToastItem } from '@yusufceng1z/ding'
 import { useToastHost } from './toast-host.ts'
+import { useToastNotifications } from './toast-state.ts'
 
-const toastHost = useToastHost()
-const state = shallowRef(toast.getState())
-const bindings = new Map<string, () => void>()
+const host = useToastHost()
+const state = useToastNotifications()
+const viewport = useTemplateRef<HTMLElement>('viewport')
+const hovered = ref(false)
+const focused = ref(false)
 const icons = {
-  success: 'ri-check-line',
-  error: 'ri-close-line',
+  success: 'ri-checkbox-circle-line',
+  error: 'ri-error-warning-line',
   warning: 'ri-alert-line',
   info: 'ri-information-line',
   loading: 'ri-loader-4-line animate-spin',
 }
-const unsubscribe = toast.subscribe(() => {
-  state.value = toast.getState()
-})
 
-function bind(element: Element | ComponentPublicInstance | null, id: string) {
-  if (element instanceof HTMLElement) {
-    if (!bindings.has(id)) bindings.set(id, bindToast(element, id))
-  } else {
-    bindings.get(id)?.()
-    bindings.delete(id)
+watch([hovered, focused], ([hover, focus]) => state.setPaused(hover || focus))
+watch(
+  () => host.target,
+  () => {
+    hovered.value = false
+    focused.value = false
+  },
+)
+
+function blur(event: FocusEvent) {
+  if (!viewport.value?.contains(event.relatedTarget as Node | null)) focused.value = false
+}
+
+function dismiss(id: string) {
+  if (state.toasts.length === 1) {
+    hovered.value = false
+    focused.value = false
+  }
+  state.dismiss(id)
+}
+
+function onKeydown(event: KeyboardEvent) {
+  if (event.defaultPrevented || !state.toasts.length) return
+  if (event.altKey && event.code === 'KeyT') {
+    const button = viewport.value?.querySelector<HTMLButtonElement>('[data-toast-dismiss]')
+    button?.focus()
+  } else if (
+    event.key === 'Escape' &&
+    event.target instanceof Element &&
+    !event.target.closest(
+      'dialog, [role="dialog"], .dropdown, input, textarea, select, [contenteditable]',
+    )
+  ) {
+    const item = state.toasts.at(-1)
+    if (item) dismiss(item.id)
   }
 }
 
-function slotStyle(index: number) {
-  return { '--tst-i': state.value.toasts.length - 1 - index }
-}
-
-function dismissible(item: ToastItem) {
-  return item.duration === 0 && item.type !== 'loading'
-}
-
-onMounted(() => window.addEventListener('keydown', onToastKey))
+onMounted(() => window.addEventListener('keydown', onKeydown))
 onBeforeUnmount(() => {
-  unsubscribe()
-  window.removeEventListener('keydown', onToastKey)
-  for (const unbind of bindings.values()) unbind()
-  bindings.clear()
+  window.removeEventListener('keydown', onKeydown)
+  if (hovered.value || focused.value) state.setPaused(false)
 })
 </script>
+
 <template>
-  <Teleport :to="toastHost.target">
+  <Teleport :to="host.target">
     <div
-      class="tst-viewport"
+      ref="viewport"
+      class="ui-toast-host"
       role="region"
       :aria-label="state.labels.region"
-      :data-position="state.position"
-      :data-theme="state.theme"
-      @pointerenter="toast.pause()"
-      @pointerleave="toast.resume()"
-      @focusin="toast.pause()"
-      @focusout="toast.resume()"
-      @keydown.esc.stop.prevent="toast.dismiss()"
+      :data-toast-theme="state.theme"
+      @pointerenter="hovered = true"
+      @pointerleave="hovered = false"
+      @focusin="focused = true"
+      @focusout="blur"
     >
-      <div class="tst-sr" role="status">{{ state.status }}</div>
-      <div class="tst-sr" role="alert">{{ state.alert }}</div>
-      <div
-        v-for="(item, index) in state.toasts"
-        :key="item.id"
-        :ref="(element) => bind(element, item.id)"
-        class="tst-slot"
-        :style="slotStyle(index)"
-        tabindex="-1"
-      >
+      <div class="sr-only" role="status">{{ state.status }}</div>
+      <div class="sr-only" role="alert">{{ state.alert }}</div>
+      <div v-if="state.toasts.length" class="ui-toast-list">
         <div
-          class="tst"
-          :data-type="item.type"
-          :data-phase="item.phase"
-          :style="{ '--tst-life': `${item.duration}ms` }"
+          v-for="item in state.toasts"
+          :key="item.id"
+          class="ui-toast"
+          :data-tone="item.type"
+          @keydown.esc.stop.prevent="dismiss(item.id)"
         >
-          <div class="tst-icon">
-            <div class="tst-badge">
-              <i class="text-[22px]" :class="icons[item.type]" aria-hidden="true"></i>
-            </div>
+          <span class="ui-toast-icon" aria-hidden="true"><i :class="icons[item.type]" /></span>
+          <div class="ui-toast-copy">
+            <p class="ui-toast-title">
+              {{ item.title }}
+              <span v-if="item.count > 1" class="ui-toast-count">×{{ item.count }}</span>
+            </p>
+            <p v-if="item.description" class="ui-toast-description">{{ item.description }}</p>
           </div>
-          <div class="tst-body">
-            <div class="tst-copy">
-              <div class="tst-title">
-                {{ item.title
-                }}<span v-if="item.count > 1" class="tst-count">×{{ item.count }}</span>
-              </div>
-              <div v-if="item.description" class="tst-desc">{{ item.description }}</div>
-            </div>
-            <Button
-              v-if="dismissible(item)"
-              type="button"
-              :aria-label="state.labels.dismiss"
-              :tabindex="item.phase === 'open' ? 0 : -1"
-              @click="toast.dismiss(item.id)"
-              variant="ghost"
-              size="sm"
-              data-toast-dismiss
-              content="icon"
-              icon="ri-close-line"
-            >
-            </Button>
-          </div>
+          <Button
+            size="sm"
+            variant="ghost"
+            content="icon"
+            icon="ri-close-line"
+            :aria-label="state.labels.dismiss"
+            data-toast-dismiss
+            @click="dismiss(item.id)"
+          />
         </div>
       </div>
     </div>

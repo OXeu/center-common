@@ -1,41 +1,32 @@
-import { injectStyles, toast } from '@yusufceng1z/ding'
 import type { Theme } from './theme.ts'
+import { useToastNotifications } from './toast-state.ts'
 
 export type ToastType = 'success' | 'error' | 'warning' | 'info' | 'loading'
 export type ToastLabels = { region: string; dismiss: string }
 
-/** Creates a toast controller backed by Ding and the shared ToastViewport component. */
+/** Creates a toast controller for the shared ToastViewport component. */
 export function createToastController(
   resolveLabels: (lang: string) => ToastLabels = () => ({
     region: 'Notifications',
     dismiss: 'Close',
   }),
 ) {
+  const notifications = useToastNotifications()
   let mounted = false
 
-  function mountToasts(lang: string, nonce = '', theme: Theme = 'dark'): void {
-    const labels = resolveLabels(lang)
-    if (!mounted) {
-      mounted = true
-      injectStyles(undefined, { nonce })
-    }
-    toast.configure({
-      position: 'bottom-right',
-      labels,
-      held: 'queue',
-      theme,
-    })
+  function mountToasts(lang: string, _nonce = '', theme: Theme = 'dark'): void {
+    notifications.labels = resolveLabels(lang)
+    notifications.theme = theme
+    mounted = true
   }
 
   function notify(type: ToastType, title: string, description?: string): string {
     if (!mounted) mountToasts('en')
-    const options = description ? { description } : {}
-    if (type === 'loading') return toast.loading(title, options)
-    return toast[type](title, options)
+    return notifications.show(type, title, description || undefined)
   }
 
   function setToastTheme(theme: Theme): void {
-    toast.configure({ theme })
+    notifications.theme = theme
   }
 
   return { mountToasts, notify, setToastTheme }
