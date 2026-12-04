@@ -14,7 +14,6 @@ const props = withDefaults(
   {
     busy: false,
     closeLabel: 'Close',
-    maxWidthClass: 'max-w-lg',
   },
 )
 

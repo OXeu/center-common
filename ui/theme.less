@@ -800,6 +800,17 @@
   }
   .dialog-panel.modal-dialog {
     width: calc(100% - 2rem);
+    max-width: 28rem;
+
+    &.max-w-sm {
+      max-width: 24rem;
+    }
+    &.max-w-md {
+      max-width: 28rem;
+    }
+    &.max-w-lg {
+      max-width: 32rem;
+    }
   }
   .dialog-panel > * + * {
     margin-top: 0.75rem;
