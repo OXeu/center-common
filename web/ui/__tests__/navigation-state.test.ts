@@ -17,9 +17,12 @@ it('isolates toast ownership by application and does not detach a newer dialog',
     expect(host.target).toBe(oldDialog)
     expect(other.target).toBe('body')
     const releaseNew = host.attach(newDialog)
+    releaseNew()
+    expect(host.target).toBe(oldDialog)
+    const releaseLatest = host.attach(newDialog)
     releaseOld()
     expect(host.target).toBe(newDialog)
-    releaseNew()
+    releaseLatest()
     expect(host.target).toBe('body')
   } finally {
     disposePinia(first)

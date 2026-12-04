@@ -35,8 +35,10 @@ export function checkArchitectureScript(text: string, policy: ScriptPolicy): str
   const usedExits = new Set<string>()
   const adapter =
     policy.shared && ['ui/navigation.ts', 'ui/application.ts'].includes(policy.filename)
-  const themeStorage = policy.shared && policy.filename === 'ui/theme.ts'
+  const preferenceStorage =
+    policy.shared && ['ui/theme.ts', 'ui/WorkspaceShell.vue'].includes(policy.filename)
   const bootstrap = policy.shared && policy.filename === 'ui/application.ts'
+  const toastChannel = policy.shared && policy.filename === 'ui/toast-state.ts'
   function report(node: ts.Node, rule: string, message: string) {
     const { line, character } = model.source.getLineAndCharacterOfPosition(node.getStart())
     errors.push(`${policy.filename}:${line + 1}:${character + 1}: ${rule}: ${message}`)
@@ -106,6 +108,7 @@ export function checkArchitectureScript(text: string, policy: ScriptPolicy): str
       const name = callee?.join('#')
       if (
         !bootstrap &&
+        !(toastChannel && name === 'pinia#createPinia') &&
         [
           'vue#createApp',
           'vue#createSSRApp',
@@ -188,7 +191,7 @@ export function checkArchitectureScript(text: string, policy: ScriptPolicy): str
       )
         report(node, 'router-no-native-navigation', 'do not capture or call native navigation APIs')
       if (
-        !themeStorage &&
+        !preferenceStorage &&
         ['localStorage', 'sessionStorage'].includes(ref[1]) &&
         !model.insideStore(node) &&
         (!node.parent || model.origin(node.parent)?.[0] !== 'browser')

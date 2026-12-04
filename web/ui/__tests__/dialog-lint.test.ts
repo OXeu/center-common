@@ -17,6 +17,11 @@ describe('single-dropdown dialogs', () => {
     '<div aria-modal="true"><dropdown-menu /></div>',
     '<DialogPanel><DropdownSelect /></DialogPanel>',
     '<dialog-panel><dropdown-select /></dialog-panel>',
+    '<SideDrawer><DropdownSelect /></SideDrawer>',
+    '<side-drawer><DropdownMenu /></side-drawer>',
+    '<drawer-panel><DropdownSelect /></drawer-panel>',
+    '<div class="fixed drawer-panel"><DropdownSelect /></div>',
+    '<ModalDialog><DropdownSelect /></ModalDialog>',
     '<dialog><DropdownSelect v-if="visible" /></dialog>',
     '<dialog><select><option>Staging</option></select></dialog>',
   ])('rejects a dropdown wrapped by dialog chrome: %s', (source) => {
@@ -35,6 +40,15 @@ describe('single-dropdown dialogs', () => {
     '<DialogPanel :form="form" />',
   ])('preserves forms, confirmation dialogs and direct menus: %s', (source) => {
     expect(checkTemplate(source)).not.toContain(rule)
+  })
+  it('allows multi-field forms in drawers while requiring dialogs for inputs', () => {
+    const fields = '<form><label>Name <input /></label><DropdownSelect /></form>'
+    expect(checkTemplate(`<SideDrawer>${fields}</SideDrawer>`)).toEqual([])
+    expect(checkTemplate(`<div class="drawer-panel">${fields}</div>`)).toEqual([])
+    expect(checkTemplate(`<div class="drawer-panel-sample">${fields}</div>`)).toEqual([
+      'input-outside-dialog',
+      'input-outside-dialog',
+    ])
   })
   it('checks nested dialogs independently', () => {
     expect(checkTemplate('<dialog><input /><dialog><DropdownSelect /></dialog></dialog>')).toEqual([

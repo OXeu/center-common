@@ -2,14 +2,24 @@ import { parse, type ElementNode, type RootNode, type TemplateChildNode } from '
 
 export const singleDropdownDialog = 'no-single-dropdown-dialog'
 
-function isDialog(node: ElementNode): boolean {
+export function isDialog(node: ElementNode): boolean {
   return (
-    ['dialog', 'DialogPanel', 'dialog-panel'].includes(node.tag) ||
+    [
+      'dialog',
+      'dialogpanel',
+      'dialog-panel',
+      'modaldialog',
+      'modal-dialog',
+      'sidedrawer',
+      'side-drawer',
+      'drawer-panel',
+    ].includes(node.tag.toLowerCase()) ||
     node.props.some(
       (prop) =>
         prop.type === 6 &&
         ((prop.name === 'role' && ['dialog', 'alertdialog'].includes(prop.value?.content ?? '')) ||
-          (prop.name === 'aria-modal' && prop.value?.content === 'true')),
+          (prop.name === 'aria-modal' && prop.value?.content === 'true') ||
+          (prop.name === 'class' && prop.value?.content.split(/\s+/u).includes('drawer-panel'))),
     )
   )
 }

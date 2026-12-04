@@ -1,3 +1,4 @@
+import { isDialog } from './dialog-template.ts'
 import { parse } from '@vue/compiler-dom'
 import ts from 'typescript'
 
@@ -135,7 +136,7 @@ export function checkFormFeedback(template: string, script = ''): string[] {
           .filter((prop: any) => prop.type === 6)
           .map((prop: any) => [prop.name, prop.value?.content ?? '']),
       )
-      dialog ||= node.tag === 'dialog'
+      dialog ||= isDialog(node)
       field ||= (attrs.class ?? '').split(/\s+/u).includes('field')
       validation =
         dialog && field && ['p', 'span', 'small', 'div', 'label', 'template'].includes(node.tag)

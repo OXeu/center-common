@@ -1,6 +1,6 @@
 import { parse } from '@vue/compiler-dom'
 import { overridesDropdownPosition } from './dropdown.ts'
-import { checkDialogTemplate } from './dialog-template.ts'
+import { checkDialogTemplate, isDialog } from './dialog-template.ts'
 
 function isSharedComponent(filename: string, ...names: string[]): boolean {
   const normalized = filename.replaceAll('\\', '/')
@@ -31,10 +31,7 @@ export function checkTemplate(
           .filter((p: any) => p.type === 6)
           .map((p: any) => [p.name, p.value?.content ?? '']),
       )
-      dialog ||=
-        node.tag === 'dialog' ||
-        ['dialog', 'alertdialog'].includes(attrs.role) ||
-        attrs['aria-modal'] === 'true'
+      dialog ||= isDialog(node)
       if (
         [
           'input',
