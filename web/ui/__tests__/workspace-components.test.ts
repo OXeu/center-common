@@ -1,7 +1,9 @@
+import { readFileSync } from 'node:fs'
+import { parse } from 'postcss'
 import { expect, it, vi } from 'vite-plus/test'
 import { createPinia } from 'pinia'
 import { mount } from '@vue/test-utils'
-import { nextTick } from 'vue'
+import { h, nextTick } from 'vue'
 import SideDrawer from '../../../ui/SideDrawer.vue'
 import ToastViewport from '../../../ui/ToastViewport.vue'
 import WorkspaceShell from '../../../ui/WorkspaceShell.vue'
@@ -167,6 +169,99 @@ it('renders a collapsible main sidebar alongside the documentation list and foot
   } finally {
     shell.unmount()
     localStorage.removeItem(key)
+  }
+})
+
+it('lays out the server-rendered docs before Vue mounts', () => {
+  const { body } = document.implementation.createHTMLDocument()
+  body.innerHTML =
+    '<div id="app"></div><main id="main" tabindex="-1"><article class="document-content"></article></main>'
+  const app = body.querySelector('#app')!
+  const main = body.querySelector('main')!
+  const article = main.querySelector('article')!
+  const theme = parse(readFileSync('ui/theme.css', 'utf8'))
+  const desktop = '(min-width: 768px)'
+
+  // jsdom matches selectors but does not evaluate viewport media queries or Tailwind directives.
+  function declarations(element: Element, media?: string) {
+    const styles: Record<string, string> = {}
+    theme.walkRules((rule) => {
+      const parent = rule.parent
+      const condition =
+        parent?.type === 'atrule' && parent.name === 'media' ? parent.params : undefined
+      if (condition !== media) return
+      if (!rule.selectors.some((selector) => !selector.includes('::') && element.matches(selector)))
+        return
+      rule.each((node) => {
+        if (node.type === 'decl') styles[node.prop] = node.value
+        if (node.type === 'atrule' && node.name === 'apply') styles['@apply'] = node.params
+      })
+    })
+    return styles
+  }
+
+  expect(declarations(app)).toMatchObject({ display: 'contents' })
+  const grid = declarations(body, desktop)
+  expect(grid).toMatchObject({
+    display: 'grid',
+    height: '100dvh',
+    'grid-template-columns': 'var(--sidebar-width) var(--docs-nav-width) minmax(0, 1fr)',
+    'grid-template-rows': 'minmax(0, 1fr)',
+  })
+  expect(grid).not.toHaveProperty('--docs-nav-width')
+  expect(declarations(main)).toMatchObject({ padding: 'var(--page-spacing) var(--page-gutter)' })
+  expect(declarations(main, desktop)).toMatchObject({
+    'grid-area': '1 / 3',
+    'min-height': '0',
+    overflow: 'auto',
+    'overscroll-behavior': 'contain',
+  })
+  const card = declarations(article)
+  expect(card).toMatchObject({ 'max-width': '56rem', padding: 'clamp(1rem, 4vw, 3rem)' })
+  expect(card['@apply'].split(/\s+/)).toEqual(expect.arrayContaining(['rounded-card', 'bg-card']))
+
+  app.innerHTML =
+    '<div class="workspace-shell" data-mode="docs" data-sidebar-collapsed="true"></div>'
+  expect(declarations(body, desktop)).toMatchObject({
+    '--sidebar-width': 'var(--sidebar-collapsed-width)',
+    '--docs-nav-width': '0px',
+  })
+})
+
+it('flattens every docs layout wrapper and positions the focused skip link', () => {
+  const theme = parse(readFileSync('ui/theme.css', 'utf8'))
+  const style = document.createElement('style')
+  style.textContent = theme.nodes.filter((node) => node.type === 'rule').join('\n')
+  const app = mount({
+    render: () =>
+      h('div', { id: 'app' }, [
+        h('div', { class: 'application-root' }, [
+          h('div', { 'data-theme': 'light' }, [
+            h('a', { href: '#main' }, 'Skip to content'),
+            h(WorkspaceShell, { mode: 'docs' }, { 'secondary-nav': () => 'Guides' }),
+          ]),
+        ]),
+      ]),
+  })
+  document.head.append(style)
+  document.body.append(app.element)
+  try {
+    expect(getComputedStyle(app.element).display).toBe('contents')
+    for (const selector of ['.application-root', '[data-theme]', '.workspace-shell']) {
+      expect(getComputedStyle(app.get(selector).element).display, selector).toBe('contents')
+    }
+    for (const selector of ['.workspace-sidebar', '.workspace-docs-nav']) {
+      expect(getComputedStyle(app.get(selector).element).display, selector).not.toBe('contents')
+    }
+
+    const skipLink = app.get<HTMLAnchorElement>('a[href="#main"]').element
+    skipLink.focus()
+    expect(document.activeElement).toBe(skipLink)
+    expect(getComputedStyle(skipLink).position).toBe('fixed')
+  } finally {
+    app.unmount()
+    app.element.remove()
+    style.remove()
   }
 })
 

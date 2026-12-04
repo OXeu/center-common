@@ -746,21 +746,25 @@ dialog::backdrop {
 }
 
 #app:has(.workspace-shell[data-mode='docs']),
-#app > :has(> .workspace-shell[data-mode='docs']),
+#app :has(.workspace-shell[data-mode='docs']),
+body:has(> main#main > .document-content) > #app,
 .workspace-shell[data-mode='docs'] {
   display: contents;
 }
+body:has(> main#main > .document-content) > main#main,
 body:has(.workspace-shell[data-mode='docs']) > main#main {
   min-width: 0;
   max-width: none;
   margin: 0;
   padding: var(--page-spacing) var(--page-gutter);
 }
+body:has(> main#main > .document-content) > main#main .document-content,
 body:has(.workspace-shell[data-mode='docs']) > main#main .document-content {
   max-width: 56rem;
   padding: clamp(1rem, 4vw, 3rem);
 }
-:is(#app, #app > *):has(> .workspace-shell[data-mode='docs']) > a[href='#main']:focus {
+#app:has(.workspace-shell[data-mode='docs']) > a[href='#main']:focus,
+#app :has(.workspace-shell[data-mode='docs']) > a[href='#main']:focus {
   position: fixed;
   z-index: 50;
   inset: 0.5rem auto auto 0.5rem;
@@ -901,6 +905,7 @@ body:has(.workspace-shell[data-mode='docs']) > main#main .document-content {
   }
 
   @media (min-width: 768px) {
+    body:has(> main#main > .document-content),
     body:has(.workspace-shell[data-mode='docs']) {
       display: grid;
       height: 100dvh;
@@ -908,7 +913,7 @@ body:has(.workspace-shell[data-mode='docs']) > main#main .document-content {
       grid-template-rows: minmax(0, 1fr);
     }
     body:has(.workspace-shell[data-mode='docs'][data-sidebar-collapsed='true']) {
-      grid-template-columns: var(--sidebar-collapsed-width) var(--docs-nav-width) minmax(0, 1fr);
+      --sidebar-width: var(--sidebar-collapsed-width);
     }
     body:has(.workspace-shell[data-mode='docs']):not(:has(.workspace-docs-nav)) {
       --docs-nav-width: 0px;
@@ -923,6 +928,7 @@ body:has(.workspace-shell[data-mode='docs']) > main#main .document-content {
       overscroll-behavior: contain;
       border-inline-end: 1px solid var(--color-divider);
     }
+    body:has(> main#main > .document-content) > main#main,
     body:has(.workspace-shell[data-mode='docs']) > main#main {
       grid-area: 1 / 3;
       min-height: 0;
