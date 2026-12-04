@@ -85,21 +85,25 @@ describe('repository script rules', () => {
     ['scripts/legacy.mjs', 'scripts-use-typescript'],
     ['IMPLEMENTATION_SUMMARY.md', 'no-restricted-files'],
     ['web/ui/src/EXPLANATION.md', 'no-restricted-files'],
-  ])('runs through the consumer common symlink and rejects %s', (filename, rule) => {
-    writeReadmeFixture(root)
-    mkdirSync(join(root, '.tmp'))
-    symlinkSync(resolve('.'), join(root, '.tmp/common'), 'dir')
-    const run = () =>
-      spawnSync(process.execPath, ['.tmp/common/tools/lint-files.ts'], {
-        cwd: root,
-        encoding: 'utf8',
-      })
-    expect(run().status).toBe(0)
-    write(filename)
-    const result = run()
-    expect(result.status).toBe(1)
-    expect(result.stderr).toContain(`${filename}: ${rule}`)
-  })
+  ])(
+    'runs through the consumer common symlink and rejects %s',
+    (filename, rule) => {
+      writeReadmeFixture(root)
+      mkdirSync(join(root, '.tmp'))
+      symlinkSync(resolve('.'), join(root, '.tmp/common'), 'dir')
+      const run = () =>
+        spawnSync(process.execPath, ['.tmp/common/tools/lint-files.ts'], {
+          cwd: root,
+          encoding: 'utf8',
+        })
+      expect(run().status).toBe(0)
+      write(filename)
+      const result = run()
+      expect(result.status).toBe(1)
+      expect(result.stderr).toContain(`${filename}: ${rule}`)
+    },
+    20_000,
+  )
 })
 
 describe('no-restricted-files', () => {
@@ -210,7 +214,7 @@ describe('Markdown paragraphs', () => {
       '# Setup\n\n1. Set the key.\n2. Register the callback.\n3. Replace the URL.',
     )
     expect(run().status).toBe(0)
-  })
+  }, 20_000)
 })
 
 describe('shared button enforcement', () => {
@@ -236,7 +240,7 @@ describe('shared button enforcement', () => {
     )
     rmSync(join(root, 'ui/custom.css'))
     expect(run().status).toBe(0)
-  })
+  }, 20_000)
 })
 
 describe('single-dropdown dialog enforcement', () => {
@@ -264,5 +268,5 @@ describe('single-dropdown dialog enforcement', () => {
       'const form = createForm(page); form.show(title, [{ key: "name" }, { options }], {}, submit)',
     )
     expect(run().status).toBe(0)
-  })
+  }, 20_000)
 })

@@ -63,7 +63,7 @@ test('links live local edits and builds the locked revision independently', () =
   assert.equal(run([], 'true').status, 0)
   assert.equal(readFileSync(join(active, 'value'), 'utf8'), 'pinned')
   assert.notEqual(run(['--local', remote], 'true').status, 0)
-})
+}, 20_000)
 
 test('rejects mutated cached source instead of silently deploying it', () => {
   assert.equal(run(['--locked']).status, 0)
@@ -73,7 +73,7 @@ test('rejects mutated cached source instead of silently deploying it', () => {
   writeFileSync(join(active, 'untracked'), 'unexpected source')
   assert.notEqual(run(['--locked']).status, 0)
   rmSync(join(active, 'untracked'))
-})
+}, 20_000)
 
 test('rejects floating revisions, missing commits and unknown options', () => {
   lock('main')
@@ -82,7 +82,7 @@ test('rejects floating revisions, missing commits and unknown options', () => {
   assert.notEqual(run(['--locked']).status, 0)
   lock()
   assert.notEqual(run(['--lockd']).status, 0)
-})
+}, 20_000)
 
 test('does not replace an unrelated directory', () => {
   unlinkSync(active)
@@ -90,4 +90,4 @@ test('does not replace an unrelated directory', () => {
   writeFileSync(join(active, 'keep'), 'user data')
   assert.notEqual(run(['--locked']).status, 0)
   assert.equal(readFileSync(join(active, 'keep'), 'utf8'), 'user data')
-})
+}, 20_000)

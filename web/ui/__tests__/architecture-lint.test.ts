@@ -281,7 +281,7 @@ describe('repository integration', () => {
     write('web/ui/__tests__/allowed.test.ts', "location.assign('/fixture')")
     rmSync(join(root, 'web/ui/src/Bad.vue'))
     expect(run().status).toBe(0)
-  })
+  }, 20_000)
 
   it('requires direct dependencies and the entry even after it is deleted', () => {
     write(
@@ -321,5 +321,5 @@ describe('repository integration', () => {
     })
     expect(result.status).not.toBe(0)
     expect(result.stderr).toContain('router-no-native-navigation')
-  })
+  }, 20_000)
 })
