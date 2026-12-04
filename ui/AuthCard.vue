@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import Icon from './Icon.vue'
 import { computed, useId } from 'vue'
 import Button from './Button.vue'
 
@@ -47,7 +48,7 @@ const lead = computed(() => props.description || props.subtitle)
             height="24"
             class="auth-brand-mark"
           />
-          <i v-else-if="icon" :class="icon" class="auth-brand-icon" aria-hidden="true"></i>
+          <span v-else-if="icon" class="auth-brand-icon"><Icon :name="icon" /></span>
           <span v-if="eyebrow" class="auth-eyebrow">{{ eyebrow }}</span>
         </div>
         <h2 :id="titleId" class="auth-title">{{ title }}</h2>

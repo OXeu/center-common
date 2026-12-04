@@ -1,13 +1,18 @@
-import { parse } from 'postcss'
+import { parseStyles } from '../parse-styles.ts'
 
-export function checkButtonStyles(source: string, filename: string, shared: boolean): string[] {
-  if (shared && filename === 'ui/theme.css') return []
+export function checkButtonStyles(
+  source: string,
+  filename: string,
+  shared: boolean,
+  less = filename.endsWith('.less'),
+): string[] {
+  if (shared && filename === 'ui/theme.less') return []
   const errors: string[] = []
   const report = (line?: number) =>
     errors.push(
-      `${filename}:${line ?? 1}: button-no-custom-style: button styles and tokens belong to center-common/ui/theme.css`,
+      `${filename}:${line ?? 1}: button-no-custom-style: button styles and tokens belong to center-common/ui/theme.less`,
     )
-  const root = parse(source)
+  const root = parseStyles(source, less, filename)
   root.walkRules((rule) => {
     if (
       /(?:^|[^\w-])button(?:$|[^\w-])|\.btn(?:[-\w]*)|\.tabs-trigger|\[role\s*[~|^$*]?=\s*['"]?button|\[class[^\]]*btn/iu.test(

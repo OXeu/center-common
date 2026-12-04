@@ -10,6 +10,7 @@ import { checkArchitecture } from './lint-architecture.ts'
 import { checkButtons } from './lint-buttons.ts'
 import { checkDialogs } from './lint-dialogs.ts'
 import { checkModuleSources } from './lint-modules.ts'
+import { checkStylePolicy } from './style-policy.ts'
 
 export function checkFiles(root: string): string[] {
   const files = execFileSync(
@@ -24,6 +25,8 @@ export function checkFiles(root: string): string[] {
     const path = resolve(root, filename)
     if (!lstatSync(path, { throwIfNoEntry: false })) continue
     const extension = extname(filename).toLowerCase()
+    if (['.css', '.less', '.vue', '.ts'].includes(extension))
+      errors.push(...checkStylePolicy(readFileSync(path, 'utf8'), filename))
     if (/^\.(?:md|mdx|markdown|mdown|mkd)$/u.test(extension)) {
       errors.push(...checkParagraphs(readFileSync(path, 'utf8'), filename, paragraphRules))
     }

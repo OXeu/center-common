@@ -15,11 +15,25 @@ configcenter、authcenter 和 certcenter 长期共同维护的基础设施仓库
 | `oauth/`           | OAuth 2.0 / OIDC、PKCE、发现、签名验证、用户信息和 GitHub 适配               |
 | `slug/`            | 资源标识符（Slug）与配置键名格式校验                                         |
 | `ui/`              | 共享 Vue 控件、登录与授权同意卡片、客户端导航、通知与弹窗宿主、辅助函数及公共样式 |
-| `tools/`           | Vite/Vue/Tailwind 工厂、开发代理、图标、压缩、共享 lint 规则与工具链版本检查 |
+| `tools/`           | Vite/Vue/Less 工厂、开发代理、图标、压缩、共享 lint 规则与工具链版本检查 |
 | `config/`          | Go lint/format 和业务仓库的 Make 构建入口                                    |
 | `.github/actions/` | 可复用的安装与完整检查流水线                                                 |
 
 业务配置通过参数传入。业务表单、DialogPanel 中的具体字段、权限、危险操作注册、翻译目录、通知宿主和部署凭据仍由各项目管理。OAuth 的 GitHub 邮箱验证策略是显式参数，保留各项目原有行为。
+
+## 共享主题和图标
+
+在应用入口或 Less 样式表导入 `@oxeu/center-common/ui/theme.less`。在文档或应用根元素设置 `data-theme="light"` 或 `data-theme="dark"`。可在应用样式中覆盖 `--color-primary`、`--color-primary-soft` 和 `--color-primary-foreground`，使用 `light-dark()` 为两种模式分别取值。
+
+导入 `@oxeu/center-common/ui/Icon.vue` 后使用 `<Icon name="check-line" />`。共享组件也接受 `ri-check-line`。需要额外图标时，从 `~icons/ri/<name>` 导入组件，并通过 `app.provide(iconComponents, map)` 注册无前缀名称，其中 `iconComponents` 来自 `@oxeu/center-common/ui/icons.ts`。
+
+使用与共享工具链一致的 `less`、`unplugin-icons` 和 `@iconify-json/ri` 版本。共享 lint 会检查 CSS、Less、Vue 和 TypeScript 中禁止使用的 `outline-offset` 属性。
+
+## Vite 配置
+
+服务端渲染应用继续调用 `centerConfig({ backend, home, routes })` 使用开发代理。单页应用调用 `centerConfig({ mode: 'spa', extraPlugins: [plugin] })`，并通过 `index.html` 的模块脚本指定 TypeScript 入口。
+
+两种模式均可设置 `base`、`outDir`、`proxy`、`testInclude`、`lintIgnore` 和 `commonDir`。代理条目扩展多页应用默认配置，`testInclude` 替换默认测试匹配规则，`lintIgnore` 追加忽略规则。
 
 ## 客户端导航与状态
 

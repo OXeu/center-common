@@ -19,6 +19,20 @@ Center Common supplies shared infrastructure for ConfigCenter, AuthCenter and Ce
 | `config/`          | Go lint settings and consumer Make targets                                                   |
 | `.github/actions/` | Shared setup, checks and build workflows                                                     |
 
+## Shared theme and icons
+
+Import `@oxeu/center-common/ui/theme.less` from your application entry or Less stylesheet. Set `data-theme="light"` or `data-theme="dark"` on the document or app root. Override `--color-primary`, `--color-primary-soft` and `--color-primary-foreground` in your stylesheet using `light-dark()` when values differ by mode.
+
+Import `@oxeu/center-common/ui/Icon.vue` and render `<Icon name="check-line" />`. The shared components accept both `check-line` and `ri-check-line`. For additional names, import components from `~icons/ri/<name>` and provide a map keyed by unprefixed names with `app.provide(iconComponents, map)`, using `iconComponents` from `@oxeu/center-common/ui/icons.ts`.
+
+Declare `less`, `unplugin-icons` and `@iconify-json/ri` at the shared toolchain versions. Shared lint checks CSS, Less, Vue and TypeScript for the forbidden `outline-offset` property.
+
+## Vite configuration
+
+Call `centerConfig({ backend, home, routes })` for a server-rendered application with the existing development proxy. For an SPA, call `centerConfig({ mode: 'spa', extraPlugins: [plugin] })` and point an `index.html` module script at the TypeScript application entry.
+
+Both modes accept `base`, `outDir`, `proxy`, `testInclude`, `lintIgnore` and `commonDir`. Proxy entries extend the MPA defaults, `testInclude` replaces the default test globs, and `lintIgnore` appends ignore globs.
+
 ## Client navigation and state
 
 `ui/application.ts` creates a Vue application with isolated Vue Router and Pinia instances. Consumers pass their route records, initial page payload, loader, error reporter and document-title callback; the returned `pinia` and `usePageStore` provide application-scoped state.

@@ -1,6 +1,8 @@
+import { h } from 'vue'
 import { describe, expect, it } from 'vite-plus/test'
 import { mount } from '@vue/test-utils'
 import DropdownSelect from '../../../ui/DropdownSelect.vue'
+import Icon from '../../../ui/Icon.vue'
 import DropdownMenu from '../../../ui/DropdownMenu.vue'
 
 function dropdown() {
@@ -104,7 +106,7 @@ describe('dropdown menu', () => {
   it.each([false, true])('preserves legacy trigger rendering with compact=%s', (compact) => {
     const wrapper = mount(DropdownMenu, {
       props: { label: 'Account', compact },
-      slots: { trigger: '<i class="ri-user-line" />' },
+      slots: { trigger: () => h(Icon, { name: 'user-line' }) },
     })
     const trigger = wrapper.get('button')
     expect(wrapper.classes()).not.toContain('dropdown-block')

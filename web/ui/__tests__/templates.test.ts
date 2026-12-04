@@ -16,7 +16,7 @@ it.each(['NavigationLink', 'navigation-link', 'RouterLink', 'router-link'])(
     ).toContain('unsafe-link')
     expect(
       checkIconLabels(
-        `<${component} href="/projects"><i class="ri-key-line" />A very long navigation label</${component}>`,
+        `<${component} href="/projects"><Icon name="key-line" />A very long navigation label</${component}>`,
         '',
         { en: {} },
       ),
@@ -30,7 +30,7 @@ it('accepts a runtime account name next to an avatar', () => {
       <template #account>
         <DropdownMenu :label="identityLabel" :trigger-label="data.me.name" block>
           <template #trigger>
-            <span class="user-avatar"><i class="ri-user-line" aria-hidden="true" /></span>
+            <span class="user-avatar"><Icon name="user-line" /></span>
           </template>
           <Button href="/account" variant="ghost">Account</Button>
         </DropdownMenu>

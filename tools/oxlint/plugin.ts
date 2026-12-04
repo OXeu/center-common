@@ -1,8 +1,7 @@
 import { definePlugin, defineRule } from 'vite-plus/lint/plugins'
 
 const RAW_DOM = 'Vue owns the DOM; read page data from the mounts, not from document or DOM sinks.'
-const INLINE_ICON =
-  'Icons come from Remix Icon classes (ri-*); <svg> markup and emoji are not templates.'
+const INLINE_ICON = 'Use the shared Icon component for icons.'
 const NON_TOAST_MESSAGE =
   'Messages are toasts: call notify() from the script, never a resolve helper in a template.'
 const EMOJI = /\p{Extended_Pictographic}|[\u{FE0F}\u{20E3}]|[\u{2600}-\u{27BF}]/u

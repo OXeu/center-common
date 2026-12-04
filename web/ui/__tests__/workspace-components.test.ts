@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs'
+import themeCss from '../../../ui/theme.less?inline'
 import { parse } from 'postcss'
 import { expect, it, vi } from 'vite-plus/test'
 import { createPinia } from 'pinia'
@@ -181,7 +181,7 @@ it('renders a collapsible main sidebar alongside the documentation list and foot
     expect(setup.text()).toBe('Setup')
     expect(setup.attributes('href')).toBe('/docs/setup')
     expect(setup.attributes('aria-current')).toBe('page')
-    expect(setup.get('i.ri-book-line').attributes('aria-hidden')).toBe('true')
+    expect(setup.get('svg.ui-icon').attributes('aria-hidden')).toBe('true')
     expect(usage.text()).toBe('Usage')
     expect(usage.attributes('aria-current')).toBeUndefined()
     expect(docs.get('footer a[href="/docs/setup.md"]').text()).toBe('Raw Markdown')
@@ -210,10 +210,10 @@ it('lays out the server-rendered docs before Vue mounts', () => {
   const app = body.querySelector('#app')!
   const main = body.querySelector('main')!
   const article = main.querySelector('article')!
-  const theme = parse(readFileSync('ui/theme.css', 'utf8'))
+  const theme = parse(themeCss)
   const desktop = '(min-width: 768px)'
 
-  // jsdom matches selectors but does not evaluate viewport media queries or Tailwind directives.
+  // jsdom matches selectors but does not evaluate viewport media queries.
   function declarations(element: Element, media?: string) {
     const styles: Record<string, string> = {}
     theme.walkRules((rule) => {
@@ -225,7 +225,6 @@ it('lays out the server-rendered docs before Vue mounts', () => {
         return
       rule.each((node) => {
         if (node.type === 'decl') styles[node.prop] = node.value
-        if (node.type === 'atrule' && node.name === 'apply') styles['@apply'] = node.params
       })
     })
     return styles
@@ -249,7 +248,10 @@ it('lays out the server-rendered docs before Vue mounts', () => {
   })
   const card = declarations(article)
   expect(card).toMatchObject({ 'max-width': '56rem', padding: 'clamp(1rem, 4vw, 3rem)' })
-  expect(card['@apply'].split(/\s+/)).toEqual(expect.arrayContaining(['rounded-card', 'bg-card']))
+  expect(card).toMatchObject({
+    'border-radius': 'var(--radius-card)',
+    background: 'var(--color-card)',
+  })
 
   app.innerHTML =
     '<div class="workspace-shell" data-mode="docs" data-sidebar-collapsed="true"></div>'
@@ -260,7 +262,7 @@ it('lays out the server-rendered docs before Vue mounts', () => {
 })
 
 it('flattens every docs layout wrapper and positions the focused skip link', () => {
-  const theme = parse(readFileSync('ui/theme.css', 'utf8'))
+  const theme = parse(themeCss)
   const style = document.createElement('style')
   style.textContent = theme.nodes.filter((node) => node.type === 'rule').join('\n')
   const app = mount({

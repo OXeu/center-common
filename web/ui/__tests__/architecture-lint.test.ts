@@ -1,5 +1,5 @@
 import { execFileSync, spawnSync } from 'node:child_process'
-import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { createRequire } from 'node:module'
 import { afterEach, beforeEach, describe, expect, it } from 'vite-plus/test'
@@ -295,6 +295,25 @@ describe('repository integration', () => {
         expect.stringContaining('declare pinia directly'),
         expect.stringContaining('missing application entry'),
       ]),
+    )
+  })
+
+  it('discovers the SPA bootstrap from the HTML module entry and checks its source tree', () => {
+    const spaEntry = 'src/app/main.ts'
+    const mpaEntry = join(root, 'web/ui/src/main.ts')
+    write('index.html', '<script type="module" src="/src/app/main.ts"></script>')
+    write(spaEntry, readFileSync(mpaEntry, 'utf8'))
+    rmSync(mpaEntry)
+    expect(checkArchitecture(root, files())).toEqual([])
+    write('src/shared/Legacy.ts', "location.assign('/projects')")
+    expect(checkArchitecture(root, files(), 'spa')).toContainEqual(
+      expect.stringContaining('src/shared/Legacy.ts:1:1: router-no-native-navigation'),
+    )
+    rmSync(join(root, spaEntry))
+    expect(checkArchitecture(root, files(), 'spa')).toContainEqual(
+      expect.stringContaining(
+        'index.html: require-router-pinia-bootstrap: missing application entry',
+      ),
     )
   })
 

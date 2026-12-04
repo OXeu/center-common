@@ -256,7 +256,7 @@ describe('shared UI helpers and components', () => {
 
     await authCard.setProps({ logoSrc: '' })
     expect(brand.find('img').exists()).toBe(false)
-    expect(brand.get('.auth-brand-icon').classes()).toContain('ri-apps-2-line')
+    expect(brand.get('.auth-brand-icon svg').attributes('aria-hidden')).toBe('true')
     authCard.unmount()
   })
 

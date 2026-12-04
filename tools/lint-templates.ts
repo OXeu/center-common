@@ -31,8 +31,12 @@ export function lintConsumerTemplates(options: ConsumerTemplateLintOptions = {})
   for (const file of readdirSync(dir)) {
     const path = `${options.uiDir ?? 'web/ui/src'}/${file}`
     const full = resolve(dir, file)
-    if (file.endsWith('.css')) {
-      for (const err of checkDropdownStyles(readFileSync(full, 'utf8'), file === 'style.css')) {
+    if (/\.(?:css|less)$/u.test(file)) {
+      for (const err of checkDropdownStyles(
+        readFileSync(full, 'utf8'),
+        /^style\.(?:css|less)$/u.test(file),
+        file.endsWith('.less'),
+      )) {
         errors.push(`${path}: ${err}`)
       }
     }
@@ -55,7 +59,7 @@ export function lintConsumerTemplates(options: ConsumerTemplateLintOptions = {})
       errors.push(`${path}: ${err}`)
     }
     for (const block of descriptor.styles) {
-      for (const err of checkDropdownStyles(block.content)) {
+      for (const err of checkDropdownStyles(block.content, false, block.lang === 'less')) {
         errors.push(`${path}: ${err}`)
       }
     }

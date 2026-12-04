@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import Icon from './Icon.vue'
 import { computed, nextTick, ref, useId, watch } from 'vue'
 import { useDropdownPosition } from './dropdown.ts'
 
@@ -109,8 +110,8 @@ function keydown(event: KeyboardEvent) {
       @keydown="keydown"
       @blur="close"
     >
-      <span class="min-w-0 break-words">{{ selected?.label ?? props.label }}</span>
-      <i class="ri-arrow-down-s-line dropdown-chevron" aria-hidden="true" />
+      <span class="dropdown-trigger-label">{{ selected?.label ?? props.label }}</span>
+      <Icon name="arrow-down-s-line" class="dropdown-chevron" />
     </button>
     <div
       v-if="open"
@@ -134,7 +135,7 @@ function keydown(event: KeyboardEvent) {
         @click="choose(index)"
       >
         <span>{{ option.label }}</span>
-        <i v-if="option.value === model" class="ri-check-line shrink-0" aria-hidden="true" />
+        <Icon v-if="option.value === model" name="check-line" />
       </div>
     </div>
   </div>

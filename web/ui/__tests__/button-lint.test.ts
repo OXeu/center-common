@@ -107,7 +107,7 @@ describe('button contract', () => {
     expect(check('<Button content="icon" aria-label="Create" />').join('\n')).toContain(
       'button-content',
     )
-    expect(check('<Button><i class="ri-add-line" />Create</Button>').join('\n')).toContain(
+    expect(check('<Button><Icon name="add-line" />Create</Button>').join('\n')).toContain(
       'button-content',
     )
     expect(check('<Button content="icon" icon="ri-add-line" aria-label="Create" />')).toEqual([])
@@ -131,13 +131,13 @@ describe('button contract', () => {
     ':root { --button-height: 5rem; }',
     '@media (min-width: 20rem) { .btn { padding: 1px; } }',
   ])('rejects CSS reimplementations: %s', (source) =>
-    expect(checkButtonStyles(source, 'web/ui/theme.css', false).join('\n')).toContain(
+    expect(checkButtonStyles(source, 'web/ui/theme.less', false).join('\n')).toContain(
       'button-no-custom-style',
     ),
   )
   it('only permits shared styles in the actual shared repository', () => {
-    expect(checkButtonStyles('.btn { padding: 1rem; }', 'ui/theme.css', false)).not.toEqual([])
-    expect(checkButtonStyles('.btn { padding: 1rem; }', 'ui/theme.css', true)).toEqual([])
-    expect(checkButtonStyles('.card { padding: 1rem; }', 'web/ui/theme.css', false)).toEqual([])
+    expect(checkButtonStyles('.btn { padding: 1rem; }', 'ui/theme.less', false)).not.toEqual([])
+    expect(checkButtonStyles('.btn { padding: 1rem; }', 'ui/theme.less', true)).toEqual([])
+    expect(checkButtonStyles('.card { padding: 1rem; }', 'web/ui/theme.less', false)).toEqual([])
   })
 })

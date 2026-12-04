@@ -1,4 +1,4 @@
-import { parse } from 'postcss'
+import { parseStyles } from '../parse-styles.ts'
 
 export function overridesDropdownPosition(classes: string): boolean {
   return classes
@@ -10,10 +10,11 @@ export function overridesDropdownPosition(classes: string): boolean {
     )
 }
 
-export function checkDropdownStyles(source: string, requireBase = false): string[] {
+export function checkDropdownStyles(source: string, requireBase = false, less = false): string[] {
   const errors: string[] = []
   let fixed = false
-  parse(source).walkRules((rule) => {
+  const root = parseStyles(source, less)
+  root.walkRules((rule) => {
     if (!/\.dropdown-(?:panel|content|options)(?![\w-])/u.test(rule.selector)) return
     if (rule.selector.includes(':has(')) errors.push('dropdown-no-layout-toggle')
     let unconditional = true

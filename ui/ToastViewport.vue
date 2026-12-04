@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import Icon from './Icon.vue'
 import { onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue'
 import Button from './Button.vue'
 import { useToastHost } from './toast-host.ts'
@@ -10,11 +11,11 @@ const viewport = useTemplateRef<HTMLElement>('viewport')
 const hovered = ref(false)
 const focused = ref(false)
 const icons = {
-  success: 'ri-checkbox-circle-line',
-  error: 'ri-error-warning-line',
-  warning: 'ri-alert-line',
-  info: 'ri-information-line',
-  loading: 'ri-loader-4-line animate-spin',
+  success: 'checkbox-circle-line',
+  error: 'error-warning-line',
+  warning: 'alert-line',
+  info: 'information-line',
+  loading: 'loader-4-line',
 }
 
 watch([hovered, focused], ([hover, focus]) => state.setPaused(hover || focus))
@@ -75,8 +76,8 @@ onBeforeUnmount(() => {
       @focusin="focused = true"
       @focusout="blur"
     >
-      <div class="sr-only" role="status">{{ state.status }}</div>
-      <div class="sr-only" role="alert">{{ state.alert }}</div>
+      <div class="ui-toast-announcement" role="status">{{ state.status }}</div>
+      <div class="ui-toast-announcement" role="alert">{{ state.alert }}</div>
       <div v-if="state.toasts.length" class="ui-toast-list">
         <div
           v-for="item in state.toasts"
@@ -85,7 +86,9 @@ onBeforeUnmount(() => {
           :data-tone="item.type"
           @keydown.esc.stop.prevent="dismiss(item.id)"
         >
-          <span class="ui-toast-icon" aria-hidden="true"><i :class="icons[item.type]" /></span>
+          <span class="ui-toast-icon">
+            <Icon :name="icons[item.type]" />
+          </span>
           <div class="ui-toast-copy">
             <p class="ui-toast-title">
               {{ item.title }}
@@ -97,7 +100,7 @@ onBeforeUnmount(() => {
             size="sm"
             variant="ghost"
             content="icon"
-            icon="ri-close-line"
+            icon="close-line"
             :aria-label="state.labels.dismiss"
             data-toast-dismiss
             @click="dismiss(item.id)"

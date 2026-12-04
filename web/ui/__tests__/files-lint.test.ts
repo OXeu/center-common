@@ -270,3 +270,21 @@ describe('single-dropdown dialog enforcement', () => {
     expect(run().status).toBe(0)
   }, 20_000)
 })
+
+it('checks every supported style source through the repository linter', () => {
+  const sources = {
+    'styles/base.css': '.focus { outline-offset: 2px; }',
+    'styles/buttons.less': '@offset: 2px; .focus { &:focus-visible { outline-offset: @offset; } }',
+    'ui/Status.vue': '<template><span :style="{ outlineOffset: 0 }">Ready</span></template>',
+    'tools/styles.ts': 'const focus = { outlineOffset: "0" }',
+  }
+  for (const [filename, source] of Object.entries(sources)) write(filename, source)
+  git('add', 'styles/buttons.less')
+  expect(checkFiles(root).sort()).toEqual(
+    Object.keys(sources)
+      .sort()
+      .map((filename) =>
+        expect.stringMatching(new RegExp(`^${filename}:1:[0-9]+: no-outline-offset:`)),
+      ),
+  )
+})

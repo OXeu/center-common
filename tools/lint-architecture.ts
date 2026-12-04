@@ -1,5 +1,6 @@
 import { existsSync, readFileSync } from 'node:fs'
-import { resolve } from 'node:path'
+import { posix, resolve } from 'node:path'
+import { NodeTypes, parse as parseHtml, type TemplateChildNode } from '@vue/compiler-dom'
 import { parse } from '@vue/compiler-sfc'
 import {
   alternatives,
@@ -9,7 +10,38 @@ import {
 import { checkArchitectureTemplate } from './oxlint/architecture-template.ts'
 import { execFileSync } from 'node:child_process'
 
-export function architectureGuard() {
+const mpaEntry = 'web/ui/src/main.ts'
+type ApplicationMode = 'mpa' | 'spa'
+
+function htmlEntry(html: string): string | undefined {
+  function find(node: TemplateChildNode): string | undefined {
+    if (node.type !== NodeTypes.ELEMENT) return
+    if (node.tag === 'script') {
+      const attributes = node.props.filter((prop) => prop.type === NodeTypes.ATTRIBUTE)
+      const type = attributes.find((prop) => prop.name === 'type')
+      const src = attributes.find((prop) => prop.name === 'src')
+      const path = src?.value?.content
+      if (
+        type?.value?.content === 'module' &&
+        path &&
+        !/^(?:[a-z][a-z\d+.-]*:|\/\/)/iu.test(path)
+      ) {
+        const entry = posix.normalize(path.replace(/^\//u, ''))
+        if (!entry.startsWith('../') && entry.endsWith('.ts')) return entry
+      }
+    }
+    for (const child of node.children) {
+      const entry = find(child)
+      if (entry) return entry
+    }
+  }
+  for (const node of parseHtml(html, { onError() {} }).children) {
+    const entry = find(node)
+    if (entry) return entry
+  }
+}
+
+export function architectureGuard(mode?: ApplicationMode) {
   function check() {
     const files = execFileSync(
       'git',
@@ -18,24 +50,37 @@ export function architectureGuard() {
     )
       .split('\0')
       .filter(Boolean)
-    const errors = checkArchitecture(process.cwd(), files)
+    const errors = checkArchitecture(process.cwd(), files, mode)
     if (errors.length) throw new Error(errors.join('\n'))
   }
   return { name: 'center-architecture', buildStart: check, handleHotUpdate: check }
 }
 
-export function checkArchitecture(root: string, files: string[]): string[] {
+export function checkArchitecture(root: string, files: string[], mode?: ApplicationMode): string[] {
   const errors: string[] = []
   const read = (path: string) => readFileSync(resolve(root, path), 'utf8')
   const manifest = existsSync(resolve(root, 'package.json')) ? JSON.parse(read('package.json')) : {}
   const dependencies = { ...manifest.devDependencies, ...manifest.dependencies }
   const consumer =
+    mode !== undefined ||
     existsSync(resolve(root, 'common.lock.json')) ||
     dependencies['@oxeu/center-common'] !== undefined
   const shared = !consumer && manifest.name === '@oxeu/center-common'
+  const spa =
+    mode === 'spa' || (mode !== 'mpa' && !files.includes(mpaEntry) && files.includes('index.html'))
+  const entry = spa
+    ? existsSync(resolve(root, 'index.html'))
+      ? htmlEntry(read('index.html'))
+      : undefined
+    : mpaEntry
+  const spaSource = entry?.includes('/') ? entry.split('/')[0] + '/' : ''
   const sources = files.filter(
     (file) =>
-      (file.startsWith('web/ui/src/') || (shared && file.startsWith('ui/'))) &&
+      (spa
+        ? spaSource
+          ? file.startsWith(spaSource)
+          : file === entry || !file.includes('/')
+        : file.startsWith('web/ui/src/') || (shared && file.startsWith('ui/'))) &&
       /\.(ts|vue)$/u.test(file) &&
       existsSync(resolve(root, file)),
   )
@@ -43,8 +88,10 @@ export function checkArchitecture(root: string, files: string[]): string[] {
     for (const name of ['vue-router', 'pinia'])
       if (typeof dependencies[name] !== 'string' || !dependencies[name].trim())
         errors.push(`package.json: require-router-pinia: declare ${name} directly`)
-    if (!sources.includes('web/ui/src/main.ts'))
-      errors.push('web/ui/src/main.ts: require-router-pinia-bootstrap: missing application entry')
+    if (!entry || !sources.includes(entry))
+      errors.push(
+        `${spa ? 'index.html' : mpaEntry}: require-router-pinia-bootstrap: missing application entry`,
+      )
   }
   for (const name of alternatives)
     if (dependencies[name]) errors.push(`package.json: router-pinia-only: remove ${name}`)
@@ -92,7 +139,7 @@ export function checkArchitecture(root: string, files: string[]): string[] {
       filename,
       shared,
       exits: exits[filename],
-      entry: consumer && filename === 'web/ui/src/main.ts',
+      entry: consumer && filename === entry,
     }
     if (filename.endsWith('.ts')) errors.push(...checkArchitectureScript(read(filename), policy))
     else {

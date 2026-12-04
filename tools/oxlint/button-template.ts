@@ -158,7 +158,8 @@ export function checkButtonTemplate(
           report(node, 'button-content', 'provide an icon prop or named icon slot')
         if (
           node.children.some(
-            (child: any) => child.type === 1 && ['i', 'img', 'svg'].includes(child.tag),
+            (child: any) =>
+              child.type === 1 && ['i', 'img', 'svg', 'icon'].includes(child.tag.toLowerCase()),
           )
         )
           report(node, 'button-content', 'put icons in the icon prop or named icon slot')

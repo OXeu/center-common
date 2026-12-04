@@ -18,7 +18,7 @@ export function checkButtons(root: string, files: string[]): string[] {
       !existsSync(resolve(root, filename))
     )
       continue
-    if (filename.endsWith('.css'))
+    if (/\.(?:css|less)$/u.test(filename))
       errors.push(...checkButtonStyles(read(filename), filename, shared))
     else if (/\.(?:vue|ts)$/u.test(filename)) {
       const descriptor = filename.endsWith('.vue')
@@ -32,7 +32,7 @@ export function checkButtons(root: string, files: string[]): string[] {
       for (const source of [descriptor?.template?.content ?? '', ...inspection.templates])
         errors.push(...checkButtonTemplate(source, filename, shared, inspection.buttons))
       for (const style of descriptor?.styles ?? [])
-        errors.push(...checkButtonStyles(style.content, filename, shared))
+        errors.push(...checkButtonStyles(style.content, filename, shared, style.lang === 'less'))
     }
   }
   return errors

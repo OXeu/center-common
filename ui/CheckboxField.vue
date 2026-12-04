@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import Icon from './Icon.vue'
 import { computed, useId } from 'vue'
 
 const props = defineProps<{ id?: string; label: string; value?: string; disabled?: boolean }>()
@@ -32,7 +33,7 @@ function toggle() {
       :disabled="props.disabled"
       @click="toggle"
     >
-      <i v-if="checked" class="ri-check-line" aria-hidden="true"></i>
+      <Icon v-if="checked" name="check-line" />
     </button>
     <label :for="controlId" class="checkbox-label">{{ props.label }}</label>
   </div>

@@ -28,7 +28,7 @@ const titleId = useId()
 const subtitleId = useId()
 const expanded = ref(false)
 const expandIcon = computed(() =>
-  expanded.value ? 'ri-collapse-diagonal-line' : 'ri-expand-diagonal-line',
+  expanded.value ? 'collapse-diagonal-line' : 'expand-diagonal-line',
 )
 const { requestClose, onNativeClose } = useModalDialog(
   dialog,
@@ -81,7 +81,7 @@ watch(
             size="sm"
             variant="ghost"
             content="icon"
-            icon="ri-close-line"
+            icon="close-line"
             :disabled="busy"
             :aria-label="closeLabel"
             @click="requestClose"

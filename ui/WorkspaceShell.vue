@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import Icon from './Icon.vue'
 import { onMounted, ref, useId } from 'vue'
 import Button from './Button.vue'
 import NavigationLink from './NavigationLink.vue'
@@ -63,13 +64,13 @@ function toggleSidebar() {
           <slot name="brand">
             <NavigationLink v-if="brandHref" :href="brandHref" class="workspace-brand-link">
               <span v-if="brandIcon" class="workspace-brand-mark" aria-hidden="true">
-                <i :class="brandIcon" />
+                <Icon :name="brandIcon" />
               </span>
               <span>{{ brand }}</span>
             </NavigationLink>
             <span v-else class="workspace-brand-link">
               <span v-if="brandIcon" class="workspace-brand-mark" aria-hidden="true">
-                <i :class="brandIcon" />
+                <Icon :name="brandIcon" />
               </span>
               <span>{{ brand }}</span>
             </span>
@@ -80,7 +81,7 @@ function toggleSidebar() {
             size="sm"
             variant="ghost"
             content="icon"
-            icon="ri-side-bar-line"
+            icon="side-bar-line"
             :aria-label="collapsed ? expandLabel : collapseLabel"
             :aria-controls="navId"
             :aria-expanded="!collapsed"
@@ -98,7 +99,7 @@ function toggleSidebar() {
             :href="link.href"
             v-bind="link.current ? { 'aria-current': 'page' } : {}"
           >
-            <i :class="link.icon" aria-hidden="true" />
+            <Icon :name="link.icon" />
             <span class="workspace-nav-label">{{ link.label }}</span>
           </NavigationLink>
         </slot>
@@ -122,7 +123,7 @@ function toggleSidebar() {
               :href="link.href"
               v-bind="link.current ? { 'aria-current': 'page' } : {}"
             >
-              <i :class="link.icon" aria-hidden="true" />
+              <Icon :name="link.icon" />
               <span>{{ link.label }}</span>
             </NavigationLink>
           </slot>

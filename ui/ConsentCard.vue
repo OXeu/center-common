@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import Icon from './Icon.vue'
 import { computed, useId } from 'vue'
 import Button from './Button.vue'
 
@@ -31,7 +32,7 @@ const props = withDefaults(
     brandLogoSrcset: '',
     subtitle: '',
     logoSrc: '',
-    icon: 'ri-apps-2-line',
+    icon: 'apps-2-line',
     scopes: () => [],
     details: () => [],
     busy: false,
@@ -57,7 +58,7 @@ const fallbackInitial = computed(() => Array.from(props.title.trim())[0]?.toLoca
         <img v-if="logoSrc" :src="logoSrc" alt="" width="40" height="40" class="consent-logo" />
         <div v-else class="consent-fallback" aria-hidden="true">
           <span v-if="fallbackInitial">{{ fallbackInitial }}</span>
-          <i v-else :class="icon" aria-hidden="true"></i>
+          <Icon v-else :name="icon" />
         </div>
         <div class="consent-heading">
           <div v-if="hasEyebrow" class="consent-eyebrow">
@@ -80,7 +81,7 @@ const fallbackInitial = computed(() => Array.from(props.title.trim())[0]?.toLoca
         <p class="consent-section-label">{{ description }}</p>
         <ul v-if="hasScopes" class="consent-scope-list">
           <li v-for="scope in scopes" :key="scope" class="consent-scope-item">
-            <i class="ri-check-line consent-scope-icon" aria-hidden="true"></i>
+            <Icon name="check-line" class="consent-scope-icon" />
             <span>{{ scope }}</span>
           </li>
         </ul>

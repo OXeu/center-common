@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import Icon from './Icon.vue'
 import { computed, ref, useAttrs } from 'vue'
 import NavigationLink from './NavigationLink.vue'
 import type { ButtonContent, ButtonSize, ButtonVariant } from './button.ts'
@@ -59,7 +60,7 @@ defineExpose({ element, focus: () => (element.value ?? link.value)?.focus() })
     @click.capture="guard"
   >
     <span v-if="showIcon" class="btn-symbol" aria-hidden="true">
-      <slot name="icon"><i :class="props.icon" aria-hidden="true"></i></slot>
+      <slot name="icon"><Icon v-if="props.icon" :name="props.icon" /></slot>
     </span>
     <span v-if="showText" class="btn-label"><slot /></span>
   </NavigationLink>
@@ -74,7 +75,7 @@ defineExpose({ element, focus: () => (element.value ?? link.value)?.focus() })
     @click.capture="guard"
   >
     <span v-if="showIcon" class="btn-symbol" aria-hidden="true">
-      <slot name="icon"><i :class="props.icon" aria-hidden="true"></i></slot>
+      <slot name="icon"><Icon v-if="props.icon" :name="props.icon" /></slot>
     </span>
     <span v-if="showText" class="btn-label"><slot /></span>
   </button>

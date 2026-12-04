@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import Icon from './Icon.vue'
 import DropdownMenu from './DropdownMenu.vue'
 import DangerActionButton from './DangerActionButton.vue'
 import type { DangerAction } from './danger.ts'
@@ -7,7 +8,7 @@ defineProps<{ actions: DangerAction[]; disabled: boolean; label: string }>()
 <template>
   <DropdownMenu v-if="actions.length" :label="label" :disabled="disabled" compact>
     <template #trigger>
-      <i class="ri-more-2-line" aria-hidden="true" />
+      <Icon name="more-2-line" />
     </template>
     <DangerActionButton
       v-for="action in actions"
