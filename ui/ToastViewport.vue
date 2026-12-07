@@ -8,7 +8,7 @@ import { useToastNotifications } from './toast-state.ts'
 const host = useToastHost()
 const state = useToastNotifications()
 const viewport = useTemplateRef<HTMLElement>('viewport')
-const hovered = ref(false)
+const hoveredId = ref<string | null>(null)
 const focused = ref(false)
 const icons = {
   success: 'checkbox-circle-line',
@@ -18,25 +18,57 @@ const icons = {
   loading: 'loader-4-line',
 }
 
-watch([hovered, focused], ([hover, focus]) => state.setPaused(hover || focus))
+watch([hoveredId, focused], ([hover, focus]) => state.setPaused(hover !== null || focus), {
+  flush: 'sync',
+})
+watch(() => host.target, resetInteraction)
 watch(
-  () => host.target,
+  () => state.toasts.length,
   () => {
-    hovered.value = false
-    focused.value = false
+    if (!state.toasts.length) resetInteraction()
+    else if (!state.toasts.some((item) => item.id === hoveredId.value)) hoveredId.value = null
   },
+  { flush: 'sync' },
 )
+watch(
+  () => state.toasts.map((item) => item.id),
+  (ids) => {
+    if (hoveredId.value !== null && !ids.includes(hoveredId.value)) hoveredId.value = null
+    syncFocus()
+  },
+  { flush: 'post' },
+)
+
+function resetInteraction() {
+  hoveredId.value = null
+  focused.value = false
+  state.setPaused(false)
+}
+
+function onVisibilityChange() {
+  if (document.hidden) resetInteraction()
+}
+
+function enter(event: PointerEvent, id: string) {
+  if (event.pointerType !== 'touch') hoveredId.value = id
+}
+
+function leave(event: PointerEvent, id: string) {
+  if (event.pointerType !== 'touch' && hoveredId.value === id) hoveredId.value = null
+}
+
+function syncFocus() {
+  if (!viewport.value?.contains(document.activeElement)) focused.value = false
+}
 
 function blur(event: FocusEvent) {
   if (!viewport.value?.contains(event.relatedTarget as Node | null)) focused.value = false
 }
 
 function dismiss(id: string) {
-  if (state.toasts.length === 1) {
-    hovered.value = false
-    focused.value = false
-  }
+  if (hoveredId.value === id) hoveredId.value = null
   state.dismiss(id)
+  syncFocus()
 }
 
 function onKeydown(event: KeyboardEvent) {
@@ -56,10 +88,20 @@ function onKeydown(event: KeyboardEvent) {
   }
 }
 
-onMounted(() => window.addEventListener('keydown', onKeydown))
+let ownerDoc: Document | null = null
+
+onMounted(() => {
+  window.addEventListener('keydown', onKeydown)
+  window.addEventListener('blur', resetInteraction)
+  ownerDoc = viewport.value?.ownerDocument ?? null
+  ownerDoc?.addEventListener('visibilitychange', onVisibilityChange)
+})
 onBeforeUnmount(() => {
   window.removeEventListener('keydown', onKeydown)
-  if (hovered.value || focused.value) state.setPaused(false)
+  window.removeEventListener('blur', resetInteraction)
+  ownerDoc?.removeEventListener('visibilitychange', onVisibilityChange)
+  ownerDoc = null
+  resetInteraction()
 })
 </script>
 
@@ -71,8 +113,6 @@ onBeforeUnmount(() => {
       role="region"
       :aria-label="state.labels.region"
       :data-toast-theme="state.theme"
-      @pointerenter="hovered = true"
-      @pointerleave="hovered = false"
       @focusin="focused = true"
       @focusout="blur"
     >
@@ -84,6 +124,8 @@ onBeforeUnmount(() => {
           :key="item.id"
           class="ui-toast"
           :data-tone="item.type"
+          @pointerenter="enter($event, item.id)"
+          @pointerleave="leave($event, item.id)"
           @keydown.esc.stop.prevent="dismiss(item.id)"
         >
           <span class="ui-toast-icon">
