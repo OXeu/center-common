@@ -300,7 +300,18 @@
     box-shadow: var(--shadow-lg);
   }
   .dropdown-content {
-    min-width: 10rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+    width: max-content;
+    max-width: calc(100vw - 1rem);
+  }
+  .dropdown-content .btn {
+    justify-content: flex-start;
+    text-align: start;
+  }
+  .dropdown-content .btn-label {
+    margin-inline-end: 0.75rem;
   }
   .dropdown-select {
     min-width: 0;
@@ -338,6 +349,53 @@
     min-width: 0;
     overflow-wrap: anywhere;
   }
+  .input.dropdown-combobox {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding-block: 0;
+  }
+  .dropdown-combobox:focus-within {
+    outline: 2px solid var(--color-primary);
+  }
+  .dropdown-combobox:has(.dropdown-input:disabled) {
+    opacity: 0.55;
+  }
+  .dropdown-input {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    outline: none;
+    padding-block: 0.375rem;
+  }
+  .dropdown-input::placeholder {
+    color: var(--color-foreground-soft);
+  }
+  .dropdown-toggle {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    margin-inline-end: -0.25rem;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    padding: 0.25rem;
+    cursor: pointer;
+  }
+  .dropdown-toggle:hover:enabled {
+    background: var(--color-selection);
+  }
+  .dropdown-toggle:disabled {
+    cursor: not-allowed;
+  }
+  .dropdown-empty {
+    padding: 0.375rem 0.625rem;
+    color: var(--color-muted-foreground);
+  }
   .dropdown-chevron {
     flex-shrink: 0;
     font-size: 1rem;
@@ -345,7 +403,8 @@
     color: var(--color-muted-foreground);
     transition: rotate 150ms ease;
   }
-  .dropdown-trigger[aria-expanded='true'] .dropdown-chevron {
+  .dropdown-trigger[aria-expanded='true'] .dropdown-chevron,
+  .dropdown-toggle[aria-expanded='true'] .dropdown-chevron {
     rotate: 180deg;
   }
   .dropdown-content .btn-secondary {

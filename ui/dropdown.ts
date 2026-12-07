@@ -13,7 +13,10 @@ export function useDropdownPosition(
     const bounds = panel.value.getBoundingClientRect()
     const margin = 8
     const gap = 4
-    const width = Math.min(matchWidth ? anchor.width : bounds.width, window.innerWidth - margin * 2)
+    const width = Math.min(
+      matchWidth ? anchor.width : Math.ceil(bounds.width),
+      window.innerWidth - margin * 2,
+    )
     const below = window.innerHeight - anchor.bottom - margin - gap
     const above = anchor.top - margin - gap
     const limit = matchWidth ? 192 : window.innerHeight - margin * 2
@@ -24,14 +27,17 @@ export function useDropdownPosition(
     position.value = {
       left: `${Math.max(margin, Math.min(left, window.innerWidth - width - margin))}px`,
       top: `${Math.max(margin, upwards ? anchor.top - gap - height : anchor.bottom + gap)}px`,
-      width: `${width}px`,
+      ...(matchWidth ? { width: `${width}px` } : {}),
       maxHeight: `${maxHeight}px`,
     }
   }
   watch(
     open,
     (isOpen, _, onCleanup) => {
-      if (!isOpen) return
+      if (!isOpen) {
+        position.value = {}
+        return
+      }
       update()
       window.addEventListener('resize', update)
       window.addEventListener('scroll', update, true)

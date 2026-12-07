@@ -32,6 +32,11 @@ export function checkTemplate(
           .map((p: any) => [p.name, p.value?.content ?? '']),
       )
       dialog ||= isDialog(node)
+      const sharedComboboxInput =
+        isSharedComponent(filename, 'DropdownSelect.vue') &&
+        node.tag === 'input' &&
+        attrs.type === 'text' &&
+        attrs.role === 'combobox'
       if (
         [
           'input',
@@ -42,7 +47,8 @@ export function checkTemplate(
           'CheckboxField',
           'checkbox-field',
         ].includes(node.tag) &&
-        !dialog
+        !dialog &&
+        !sharedComboboxInput
       )
         errors.push('input-outside-dialog')
       const element = node.tag.toLowerCase()

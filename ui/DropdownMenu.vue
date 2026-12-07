@@ -112,6 +112,7 @@ function blur(event: FocusEvent) {
       class="dropdown-panel dropdown-content"
       :style="position"
       tabindex="-1"
+      @pointerdown.prevent
       @click="select"
     >
       <slot />

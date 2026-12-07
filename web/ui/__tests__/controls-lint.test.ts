@@ -33,6 +33,14 @@ describe('checkbox rules', () => {
 
 describe('dropdown overlay rules', () => {
   const filename = 'web/ui/src/DropdownSelect.vue'
+  it('allows the shared combobox input without relaxing consumer dialog placement', () => {
+    const input = '<input type="text" role="combobox" />'
+    expect(checkTemplate(input, filename)).toEqual([])
+    expect(checkTemplate(input, 'ui/DropdownSelect.vue')).toEqual([])
+    expect(checkTemplate(input, 'web/ui/src/ConsumerForm.vue')).toContain('input-outside-dialog')
+    expect(checkTemplate('<input type="text" />', filename)).toContain('input-outside-dialog')
+    expect(checkTemplate('<DropdownSelect />')).toContain('input-outside-dialog')
+  })
   it('requires shared dropdowns and their floating panel class', () => {
     expect(checkTemplate('<div role="listbox" />')).toContain('dropdown-use-shared-component')
     expect(checkTemplate('<div class="dropdown-options" />', filename)).toContain(
