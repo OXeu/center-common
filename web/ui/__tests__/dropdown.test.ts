@@ -268,6 +268,48 @@ describe('editable and searchable dropdown selection', () => {
 })
 
 describe('dropdown menu', () => {
+  it('renders a unified select trigger and closes after selecting an action', async () => {
+    const onClick = vi.fn()
+    const wrapper = mount(DropdownMenu, {
+      props: { label: 'Environment', triggerLabel: 'Production', appearance: 'select' },
+      slots: { default: () => h(Button, { onClick }, () => 'Staging') },
+      attachTo: document.body,
+    })
+    try {
+      const trigger = wrapper.get<HTMLButtonElement>('button.dropdown-menu-select')
+      expect(wrapper.findAll('button')).toHaveLength(1)
+      expect(trigger.get('.dropdown-chevron').attributes('aria-hidden')).toBe('true')
+      expect(trigger.get('.dropdown-trigger-label').text()).toBe('Production')
+      expect(trigger.attributes('aria-label')).toBe('Environment')
+      expect(trigger.attributes('title')).toBeUndefined()
+      expect(trigger.attributes('type')).toBe('button')
+      expect(trigger.attributes('aria-expanded')).toBe('false')
+
+      await trigger.get('.dropdown-chevron').trigger('click')
+      expect(trigger.attributes('aria-expanded')).toBe('true')
+      expect(document.activeElement).toBe(trigger.element)
+      const panel = wrapper.get('.dropdown-content')
+      expect(panel.attributes('id')).toBe(trigger.attributes('aria-controls'))
+      await panel.get('button').trigger('click')
+      expect(onClick).toHaveBeenCalledOnce()
+      expect(trigger.attributes('aria-expanded')).toBe('false')
+      expect(wrapper.find('.dropdown-content').exists()).toBe(false)
+      expect(document.activeElement).toBe(trigger.element)
+
+      await wrapper.setProps({ triggerLabel: 'Staging' })
+      expect(trigger.text()).toBe('Staging')
+      await trigger.trigger('click')
+      await trigger.trigger('keydown', { key: 'Escape' })
+      expect(trigger.attributes('aria-expanded')).toBe('false')
+      await trigger.trigger('click')
+      await wrapper.setProps({ disabled: true })
+      expect(trigger.element.disabled).toBe(true)
+      expect(trigger.attributes('aria-expanded')).toBe('false')
+    } finally {
+      wrapper.unmount()
+    }
+  })
+
   it('clamps the intrinsic width without locking it or retaining positioning on reopen', async () => {
     const measuredStyles: string[] = []
     let anchorRight = window.innerWidth + 20

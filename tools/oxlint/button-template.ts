@@ -21,7 +21,13 @@ export function checkButtonTemplate(
   const errors: string[] = []
   const implementation = shared && filename === 'ui/Button.vue'
   const native =
-    shared && ['ui/Button.vue', 'ui/CheckboxField.vue', 'ui/DropdownSelect.vue'].includes(filename)
+    shared &&
+    [
+      'ui/Button.vue',
+      'ui/CheckboxField.vue',
+      'ui/DropdownMenu.vue',
+      'ui/DropdownSelect.vue',
+    ].includes(filename)
   const dropdown = shared && ['ui/DropdownMenu.vue', 'ui/DropdownSelect.vue'].includes(filename)
   const names = new Set(
     [...buttons].flatMap((name) => [

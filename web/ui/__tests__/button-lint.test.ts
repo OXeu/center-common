@@ -54,7 +54,7 @@ describe('button-use-shared', () => {
   )
 
   it('limits native exceptions to shared semantic controls', () => {
-    for (const name of ['ui/CheckboxField.vue', 'ui/DropdownSelect.vue']) {
+    for (const name of ['ui/CheckboxField.vue', 'ui/DropdownMenu.vue', 'ui/DropdownSelect.vue']) {
       expect(check('<button role="checkbox">Check</button>', name, true)).toEqual([])
       expect(check('<button role="checkbox">Check</button>', name, false).join('\n')).toContain(
         'button-use-shared',

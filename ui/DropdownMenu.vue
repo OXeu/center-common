@@ -1,18 +1,26 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, useId, watch } from 'vue'
 import Button from './Button.vue'
+import Icon from './Icon.vue'
 import { useDropdownPosition } from './dropdown.ts'
 
-const props = defineProps<{
-  label: string
-  disabled?: boolean
-  compact?: boolean
-  block?: boolean
-  triggerLabel?: string
-}>()
+const props = withDefaults(
+  defineProps<{
+    label: string
+    disabled?: boolean
+    compact?: boolean
+    block?: boolean
+    triggerLabel?: string
+    appearance?: 'menu' | 'select'
+  }>(),
+  { appearance: 'menu' },
+)
 const open = ref(false)
 const button = ref<InstanceType<typeof Button> | null>(null)
-const trigger = computed(() => button.value?.element ?? null)
+const selectTrigger = ref<HTMLButtonElement | null>(null)
+const trigger = computed(
+  () => (props.appearance === 'select' ? selectTrigger.value : button.value?.element) ?? null,
+)
 const panel = ref<HTMLElement | null>(null)
 const position = useDropdownPosition(trigger, panel, open)
 const id = useId()
@@ -87,7 +95,23 @@ function blur(event: FocusEvent) {
     @keydown="keydown"
     @focusout="blur"
   >
+    <button
+      v-if="props.appearance === 'select'"
+      ref="selectTrigger"
+      type="button"
+      class="input dropdown-trigger dropdown-menu-select"
+      :aria-label="props.label"
+      :disabled="props.disabled"
+      :aria-expanded="open"
+      :aria-controls="id"
+      :data-active="open"
+      @click="toggle"
+    >
+      <span class="dropdown-trigger-label">{{ props.triggerLabel ?? props.label }}</span>
+      <Icon name="arrow-down-s-line" class="dropdown-chevron" />
+    </button>
     <Button
+      v-else
       ref="button"
       type="button"
       variant="ghost"
